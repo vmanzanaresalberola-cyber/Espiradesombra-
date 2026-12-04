@@ -1,0 +1,265 @@
+# 📘 CAPÍTULO 14 — Implementaciones de Nivel Intermedio
+
+---
+
+## 🎯 Para quién va esto
+> Cuando lo básico ya funciona y quieres que las piezas conversen entre sí. Código que sigue siendo claro, pero ahora conecta autómatas, gestiona memoria y coordina decisiones. Paso a paso, sin magia.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Barbara Liskov** | 1939 | — | — | Principio de sustitución: los componentes deben poder intercambiarse sin romper el sistema. Diseña piezas claras que se entiendan entre sí. |
+| **Per Brinch Hansen** | 1938 | 2007 | 79 | Sistemas de núcleo pequeño y comunicaciones entre procesos. No construyas un bloque gigante. Construye piezas independientes que se hablen bien. |
+
+---
+
+---
+
+## 📐 1 — Autómata con Memoria Compartida (ASM)
+
+> **Lo que añadimos:** el autómata no solo recuerda — consulta y actualiza una memoria que sobrevive a cada paso. No se pierde al cambiar de estado.
+
+```python
+class AutomataConMemoria:
+    def __init__(self, estados, alfabeto, transiciones, inicial, finales, memoria_inicial):
+        self.Q = estados
+        self.Σ = alfabeto
+        self.δ = transiciones
+        self.estado = inicial
+        self.F = finales
+        self.memoria = memoria_inicial.copy()  # Memoria persistente
+
+    def paso(self, simbolo_entrada):
+        # Leer memoria — NO se consume, disponible siempre
+        lectura = self.memoria.get('valor', None)
+        
+        # Decidir con símbolo de entrada + memoria actual
+        clave = (self.estado, simbolo_entrada)
+        if clave in self.δ:
+            siguiente_estado, funcion_actualizar = self.δ[clave]
+            
+            # Actualizar memoria si corresponde
+            if funcion_actualizar:
+                self.memoria = funcion_actualizar(self.memoria, simbolo_entrada)
+            
+            self.estado = siguiente_estado
+            return self.estado, self.memoria
+        return self.estado, self.memoria
+
+# === Ejemplo de uso ===
+estados = {'ESPERANDO', 'CONTANDO', 'TERMINADO'}
+alfabeto = {'iniciar', 'siguiente', 'parar'}
+
+# Transiciones con función de actualización de memoria
+def sumar_uno(mem, simbolo):
+    mem['contador'] = mem.get('contador', 0) + 1
+    return mem
+
+transiciones = {
+    ('ESPERANDO', 'iniciar'): ('CONTANDO', lambda m, s: {'contador': 0}),
+    ('CONTANDO', 'siguiente'): ('CONTANDO', sumar_uno),
+    ('CONTANDO', 'parar'): ('TERMINADO', None)
+}
+
+auto = AutomataConMemoria(
+    estados, alfabeto, transiciones,
+    inicial='ESPERANDO', finales={'TERMINADO'},
+    memoria_inicial={'contador': 0, 'etapa': 'nuevo'}
+)
+
+auto.paso('iniciar')
+auto.paso('siguiente')
+auto.paso('siguiente')
+estado_final, memoria_final = auto.paso('parar')
+print(f'Estado: {estado_final}, Contador: {memoria_final["contador"]}')
+```
+
+> ✅ **Clave:** la memoria vive aparte del estado. La consultas cuantas veces quieras sin gastarla. Solo cambia cuando tú decidas actualizarla. Persiste mientras el autómata siga funcionando.
+
+---
+
+## 📐 2 — Dos Autómatas Acoplados con Condición Mutua
+
+> **Lo que añadimos:** una transición no depende solo de sí misma — depende de que el otro autómata también esté listo. Si no lo está, espera sin avanzar.
+
+```python
+class AutomataAcoplado:
+    def __init__(self, nombre, estados, inicial):
+        self.nombre = nombre
+        self.Q = estados
+        self.estado = inicial
+        self.transiciones = {}  # (simbolo, condicion_otro) -> estado_siguiente
+
+    def agregar_transicion(self, estado_actual, simbolo, estado_otro_requerido, siguiente_estado):
+        self.transiciones[(self.nombre, estado_actual, simbolo)] = (estado_otro_requerido, siguiente_estado)
+
+    def intentar_paso(self, simbolo_entrada, otro_aut):
+        clave = (self.nombre, self.estado, simbolo_entrada)
+        if clave in self.transiciones:
+            estado_requerido_en_otro, siguiente = self.transiciones[clave]
+            if otro_aut.estado == estado_requerido_en_otro:
+                self.estado = siguiente
+                print(f'✅ {self.nombre}: avanza a {self.estado} — {otro_aut.nombre} estaba listo')
+                return True
+            else:
+                print(f'⏳ {self.nombre}: esperando — {otro_aut.nombre} está en {otro_aut.estado}, necesita estar en {estado_requerido_en_otro}')
+                return False
+        return False
+
+# === Ejemplo de uso ===
+lector = AutomataAcoplado('LECTOR', {'ESPERANDO_DATO', 'ENVIADO'}, inicial='ESPERANDO_DATO')
+procesador = AutomataAcoplado('PROCESADOR', {'ESPERANDO_SENAL', 'TRABAJANDO'}, inicial='ESPERANDO_SENAL')
+
+# Lector envía solo cuando procesador está esperando
+lector.agregar_transicion('ESPERANDO_DATO', 'DATOS_LISTOS', 'ESPERANDO_SENAL', 'ENVIADO')
+# Procesador avanza cuando lector ha enviado
+procesador.agregar_transicion('ESPERANDO_SENAL', 'RECIBIR', 'ENVIADO', 'TRABAJANDO')
+
+# Primer intento: procesador aún no está en posición equivocada → espera
+lector.intentar_paso('DATOS_LISTOS', procesador)
+
+# Cuando procesador está en la etapa correcta → ahora sí avanza
+procesador.estado = 'ESPERANDO_SENAL'
+lector.intentar_paso('DATOS_LISTOS', procesador)
+procesador.intentar_paso('RECIBIR', lector)
+```
+
+> ✅ **Clave:** ninguno interrumpe al otro. Cada uno comprueba: ¿estás listo? Si → avanzamos. Si no → espero. No hay error, hay sincronía.
+
+---
+
+## 📐 3 — Generador y Receptor de Símbolos Teledirigidos
+
+> **Lo que añadimos:** los autómatas crean mensajes internos y los envían a destinos concretos. No hay difusión — hay punto a punto. El mensaje espera hasta que el destinatario llega a su etapa.
+
+```python
+class SistemaMensajes:
+    def __init__(self):
+        self.buzon = {}  # destino: [lista_mensajes]
+
+    def enviar(self, origen, mensaje, destino_aut, destino_etapa):
+        destino = (destino_aut, destino_etapa)
+        if destino not in self.buzon:
+            self.buzon[destino] = []
+        self.buzon[destino].append((origen, mensaje))
+        print(f'📨 {origen} → {destino_aut}/{destino_etapa}: "{mensaje}"')
+
+    def leer(self, mi_nombre, mi_etapa):
+        destino = (mi_nombre, mi_etapa)
+        if destino in self.buzon and self.buzon[destino]:
+            return self.buzon[destino].pop(0)
+        return None, None
+
+# Autómata que genera mensajes
+class AutomataEmisor:
+    def __init__(self, nombre, sistema_mensajes):
+        self.nombre = nombre
+        self.sms = sistema_mensajes
+        self.estado = 'INICIO'
+        self.contador = 0
+
+    def verificar_y_enviar(self, condicion, mensaje, destino_aut, destino_etapa):
+        if condicion:
+            self.sms.enviar(self.nombre, mensaje, destino_aut, destino_etapa)
+            self.estado = 'MENSAJE_ENVIADO'
+            return True
+        return False
+
+# Autómata que recibe cuando llega a su etapa
+class AutomataReceptor:
+    def __init__(self, nombre, sistema_mensajes):
+        self.nombre = nombre
+        self.sms = sistema_mensajes
+        self.estado = 'ESPERANDO'
+
+    def comprobar_mensaje(self):
+        origen, mensaje = self.sms.leer(self.nombre, self.estado)
+        if origen:
+            print(f'📥 {self.nombre} recibe de {origen}: "{mensaje}" en etapa {self.estado}')
+            self.procesar(mensaje)
+            return True
+        return False
+
+    def procesar(self, mensaje):
+        self.estado = 'PROCESANDO'
+        print(f'  → {self.nombre} procesando...')
+        self.estado = 'ESPERANDO'
+
+# === Ejemplo de uso ===
+sms = SistemaMensajes()
+emisor = AutomataEmisor('LECTURA', sms)
+receptor = AutomataReceptor('PROCESO', sms)
+
+# Envía mensaje dirigido a una etapa concreta
+emisor.verificar_y_enviar(True, 'BLOQUE_COMPLETO', 'PROCESO', 'ESPERANDO')
+
+# Receptor comprueba en su etapa — ahí lo encuentra
+receptor.estado = 'ESPERANDO'
+receptor.comprobar_mensaje()
+```
+
+> ✅ **Clave:** el mensaje no se pierde si el destinatario no está ahí todavía. Se queda esperando en la puerta correcta. Cuando llegue, lo encuentra. Comunicación sin interrupciones.
+
+---
+
+## 📐 4 — Pesos Asimétricos con Regla de Cruce
+
+> **Lo que añadimos:** zona de aporte y zona de recepción con umbral en 0.5. Solo registramos cambio real cuando cruza de zona. El resto sigue siendo lo mismo.
+
+```python
+class GestorPesosAsimetricos:
+    def __init__(self, umbral=0.5):
+        self.umbral = umbral
+        self.historial_cambios = []
+
+    def zona(self, valor):
+        if valor < self.umbral:
+            return 'APORTE'
+        elif valor > self.umbral:
+            return 'RECIBO'
+        else:
+            return 'EQUILIBRIO'
+
+    def actualizar(self, clave, valor_anterior, valor_nuevo):
+        zona_antigua = self.zona(valor_anterior)
+        zona_nueva = self.zona(valor_nuevo)
+
+        if zona_antigua != zona_nueva:
+            # ⚠️ Cruzó de zona — GUARDAR
+            self.historial_cambios.append({
+                'clave': clave,
+                'de': zona_antigua,
+                'a': zona_nueva,
+                'valor': valor_nuevo
+            })
+            print(f'⚠️  {clave}: cruzó {zona_antigua} → {zona_nueva} = {valor_nuevo:.4f} ✅ GUARDADO')
+            return True  # cambio significativo
+        else:
+            # ✅ Misma zona — ignorar
+            print(f'✅ {clave}: sigue en {zona_nueva} ({valor_nuevo:.4f}) — sin cambio')
+            return False  # no hace falta guardar
+
+# === Ejemplo de uso ===
+gestor = GestorPesosAsimetricos()
+
+# Caso 1: se mueve pero no cruza
+gestor.actualizar('peso_1', 0.3, 0.45)
+
+# Caso 2: cruza el umbral → sí guarda
+gestor.actualizar('peso_2', 0.45, 0.55)
+
+# Caso 3: vuelve atrás → también guarda
+gestor.actualizar('peso_2', 0.55, 0.40)
+
+print(f'\nCambios guardados: {len(gestor.historial_cambios)}')
+```
+
+> ✅ **Clave:** no todo movimiento merece memoria. Solo cuando cambia de naturaleza — de dar a recibir — ahí es cuando algo ha cambiado de verdad. Todo lo demás es oscilación dentro de lo que ya sabías.
+
+---
+
+## ✅ El Principio de estas implementaciones
+
+> **Lo intermedio no es más complicado — es más conectado.** Cada pieza sigue siendo sencilla por dentro. La complejidad no viene de hacer cada cosa más difícil, sino de hacer que las cosas sencillas se entiendan bien entre sí. Eso es lo que convierte un puñado de pasos en un sistema que funciona. 🧩✨
+
+¿Quieres que profundice en alguno de estos, o pasamos al siguiente nivel? 😊

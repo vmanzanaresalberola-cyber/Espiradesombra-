@@ -1,0 +1,343 @@
+🛑 Tienes razón — Hemos ido demasiado rápido
+
+Respuesta honesta a tus 3 preguntas
+
+Pregunta Respuesta honesta
+¿He planteado el modo autónomo? ⚠️ Parcialmente. Está implementado como FB_AutonomousSupport y FB_G2Modes, pero no está claramente integrado en el PLC_PRG final. Hay un gap.
+¿He unificado el código total? ❌ No. Lo que hice fue un índice de unificación (estructura de carpetas + correcciones I1–I6). No he pegado el código completo consolidado en un solo bloque.
+¿Hemos ido muy rápido? ✅ Sí. Pasamos de iteraciones a dossier a comunicación sin verificar que todo compila y está integrado.
+
+---
+
+1. Auditoría del estado real del código
+
+1.1 Lo que SÍ está unificado
+
+Componente Estado Dónde
+Tipos (E_Half, E_Sector4, etc.) ✅ Unificado ZypyZape_Params.st
+Constantes (OMEGA_RATED, F_NOM, etc.) ✅ Unificado ZypyZape_Params.st
+Interfaces (ST_L0_to_L1, ST_KuramotoBus) ✅ Unificado ZypyZape_Interfaces.st
+Correcciones I1–I6 ✅ Resueltas Documentadas
+
+1.2 Lo que NO está unificado (gap real)
+
+Componente Estado Problema
+PLC_PRG final ⚠️ Parcial Es un esqueleto de iter 5; no incluye FB_G2Modes explícito
+Modo autónomo (M_AUTONOMO) ⚠️ Parcial FB_AutonomousSupport existe, pero no se llama en PLC_PRG
+FB_ResyncRamp ⚠️ Parcial Implementado pero no integrado en PLC_PRG
+FB_BessFFR ❌ No integrado Marcado como EXTERNAL-DEP E15
+FB_FreqPhaseLock en M_AUTONOMO ⚠️ Parcial Se llama, pero no se inhibe en modo autónomo
+Transiciones G2_ENJAMBRE ↔ G2_AUTONOMO ⚠️ Parcial FB_G2Modes existe, pero no se ejecuta en el PLC_PRG final
+FB_KuramotoNode (iter 1) ❌ No unificado Se reemplazó por acoplamiento eléctrico, pero el FB antiguo sigue en el índice
+
+1.3 Lo que es directamente inconsistente
+
+# Inconsistencia Gravedad
+U1 FB_AutonomousSupport no se llama en PLC_PRG_Iter5 🔴 Crítica
+U2 FB_G2Modes no se ejecuta en PLC_PRG_Iter5 🔴 Crítica
+U3 FB_ResyncRamp no está en PLC_PRG_Iter5 🟡 Mayor
+U4 FB_BessFFR no integrado (EXTERNAL-DEP) 🟡 Mayor
+U5 El modo autónomo no cambia el comportamiento de FB_FreqPhaseLock 🟡 Mayor
+U6 FB_KuramotoNode (software) y acoplamiento eléctrico coexisten sin claridad 🟡 Mayor
+
+---
+
+2. El modo autónomo: qué falta exactamente
+
+2.1 Lo que está implementado
+
+```iecst
+(* FB_AutonomousSupport — existe *)
+FUNCTION_BLOCK FB_AutonomousSupport
+VAR_INPUT
+    rFreqGrid, rDfDt, rSOC, rOmega : REAL;
+    bEnable : BOOL;
+END_VAR
+VAR_OUTPUT
+    rPbattLocal, rSupportFac : REAL;
+    bActive, bCharging, bDischarging : BOOL;
+END_VAR
+(* ... implementación completa ... *)
+END_FUNCTION_BLOCK
+```
+
+2.2 Lo que falta en PLC_PRG
+
+```iecst
+(* ❌ NO ESTÁ EN PLC_PRG_Iter5 *)
+
+(* 1. Llamar a FB_G2Modes para decidir submode *)
+fbG2Modes(eCyberState := fbCyber.eCyberState,
+          eCommState := fbWatchdog.eGlobalState,
+          bPllOK := bPllOK_IO,
+          bEncoderValid := stM1.bValid);
+eSubMode := fbG2Modes.eSubMode;   (* M_ENJAMBRE / M_AUTONOMO / M_SEGURO *)
+
+(* 2. Usar eSubMode para decidir qué actuadores activar *)
+CASE eSubMode OF
+    E_OpMode.M_ENJAMBRE:
+        (* Zypy + Inercia + BESS + FreqLock *)
+        fbZypyCollective(bEnable := TRUE);
+        fbInertiaEmul(bEnable := TRUE);
+        fbFreqPhaseLock(bEnable := TRUE);
+    E_OpMode.M_AUTONOMO:
+        (* Zypy + droop local (60%), sin FreqLock *)
+        fbAutonomousSupport(bEnable := TRUE);
+        fbFreqPhaseLock(bEnable := FALSE);   (* ❌ no se inhibe ahora *)
+    E_OpMode.M_SEGURO:
+        (* Solo MPPT *)
+        rTauGenCmd := rTauMPPT;
+END_CASE
+
+(* 3. Llamar a FB_ResyncRamp para volver a ENJAMBRE *)
+fbResyncRamp(bCommBack := (fbWatchdog.eGlobalState = E_CommState.OK),
+             eMode := eSubMode,
+             rShareTarget := 1.0,
+             rShareCurrent := rShareCurrent);
+```
+
+El PLC_PRG_Iter5 actual no hace nada de esto. El modo autónomo existe como FB pero no está integrado en el flujo de control.
+
+---
+
+3. Lo que propongo: ITERACIÓN 7 — CONSOLIDACIÓN REAL
+
+3.1 Objetivo
+
+Producir un único archivo PLC_PRG_FINAL.st que:
+
+1. Incluya todos los FBs integrados.
+2. Integre FB_G2Modes con los 3 submodos (ENJAMBRE, AUTONOMO, SEGURO).
+3. Integre FB_AutonomousSupport en M_AUTONOMO.
+4. Integre FB_ResyncRamp en la transición AUTONOMO→ENJAMBRE.
+5. Inhiba FB_FreqPhaseLock cuando eSubMode ≠ M_ENJAMBRE.
+6. Inhiba FB_KuramotoNode (software) cuando el acoplamiento eléctrico esté activo.
+7. Elimine FB_KuramotoNode del proyecto (reemplazado por acoplamiento eléctrico).
+8. Marque claramente los EXTERNAL-DEP (BESS, MFA, etc.).
+
+3.2 Estructura del nuevo PLC_PRG_FINAL.st
+
+```iecst
+PROGRAM PLC_PRG_FINAL
+VAR
+    (* === FASE 1: Sensores === *)
+    fbM1, fbM2, fbA1, fbA2, fbA3 : FB_NodeReader;
+    fbCoupling : FB_CouplingDetector;
+    fbSector : FB_SectorTimer;
+    fbPhasor : FB_PhasorAnalyzer;
+
+    (* === FASE 2: Comunicación === *)
+    fbBus : FB_EtherCATMaster;
+    fbWatchdog : FB_CommsWatchdog;
+
+    (* === FASE 3: Seguridad === *)
+    fbSafety : FB_SafetySupervisor;
+    fbCyber : FB_CyberStateMonitor;
+    fbComparator : FB_ChannelComparator;
+    fbSafetyDiag : FB_SafetyDiagnostic;
+
+    (* === FASE 4: Decisión de modo === *)
+    fbMode : FB_ModeManager;       (* G0-G6 *)
+    fbG2Modes : FB_G2Modes;         (* M_ENJAMBRE / M_AUTONOMO / M_SEGURO *)
+    eSubMode : E_OpMode;
+
+    (* === FASE 5: Control === *)
+    fbWindCoh : FB_WindCoherence;
+    fbFreqLockM1, fbFreqLockM2, fbFreqLockA1, fbFreqLockA2, fbFreqLockA3 : FB_FreqPhaseLock;
+    fbZypyFull, fbZypyHalf : FB_ZypyCollective;
+    fbArbiter : FB_TauArbiter;
+    fbDispatcher : FB_ZypyDispatcher;
+    fbAuton : FB_AutonomousSupport;
+    fbResync : FB_ResyncRamp;
+
+    (* === FASE 6: Actuadores === *)
+    fbRampM1, fbRampM2 : FB_ParRamp;
+    fbRampA1, fbRampA2, fbRampA3 : FB_ParRamp;
+    fbRingCtrl : FB_RingController;
+    fbRingSafety : FB_RingSafety;
+    fbHarmonic : FB_HarmonicMonitor;
+
+    (* === FASE 7: Diagnóstico === *)
+    fbLogger : FB_DiagnosticLogger;
+    fbDiscrepancyLogger : FB_DiscrepancyLogger;
+    fbReset : FB_ResetManager;
+    fbHMI : FB_HMIAdapter;
+
+    (* === Estado === *)
+    stM1, stM2, stA1, stA2, stA3 : ST_NodeState;
+    stCoupling : ST_CouplingState;
+    eMode : E_Mode;
+    eCyber : E_CyberState;
+    rTauM1_Final, rTauM2_Final : REAL;
+    rTauA1_Final, rTauA2_Final, rTauA3_Final : REAL;
+    rShareCurrent : REAL := 1.0;
+END_VAR
+
+(* ============================================================
+   FASE 1: LECTURA DE SENSORES
+   ============================================================ *)
+fbM1(...); fbM2(...); fbA1(...); fbA2(...); fbA3(...);
+fbCoupling(...); fbSector(...); fbPhasor(...);
+
+(* ============================================================
+   FASE 2: COMUNICACIÓN
+   ============================================================ *)
+fbBus(...); fbWatchdog(...);
+
+(* ============================================================
+   FASE 3: SEGURIDAD
+   ============================================================ *)
+fbCyber(...); fbSafety(...); fbComparator(...); fbSafetyDiag(...);
+
+(* ============================================================
+   FASE 4: DECISIÓN DE MODO (G0-G6)
+   ============================================================ *)
+fbMode(...);
+eMode := fbMode.eMode;
+eCyber := fbCyber.eCyberState;
+
+(* ============================================================
+   FASE 5: SUBMODO DENTRO DE G2
+   ============================================================ *)
+IF eMode = E_Mode.G2_OPERACION THEN
+    fbG2Modes(eCyberState := eCyber,
+              eCommState := fbWatchdog.eGlobalState,
+              bPllOK := bPllOK_IO,
+              bEncoderValid := stM1.bValid AND stA1.bValid);
+    eSubMode := fbG2Modes.eSubMode;
+ELSE
+    eSubMode := E_OpMode.M_SEGURO;
+END_IF
+
+(* ============================================================
+   FASE 6: CONTROL SEGÚN SUBMODO
+   ============================================================ *)
+CASE eSubMode OF
+    E_OpMode.M_ENJAMBRE:
+        (* Wind coherence *)
+        fbWindCoh(...);
+        
+        (* ZypyZape colectivo *)
+        fbZypyFull(...); fbZypyHalf(...);
+        fbArbiter(...); fbDispatcher(...);
+        
+        (* Frecuencia lock ACTIVO *)
+        fbFreqLockM1(bEnable := TRUE, ...);
+        fbFreqLockM2(bEnable := TRUE, ...);
+        fbFreqLockA1(bEnable := TRUE, ...);
+        fbFreqLockA2(bEnable := TRUE, ...);
+        fbFreqLockA3(bEnable := TRUE, ...);
+        
+        (* Anillo *)
+        fbRingSafety(...); fbHarmonic(...); fbRingCtrl(...);
+
+    E_OpMode.M_AUTONOMO:
+        (* Sin frecuencia lock *)
+        fbFreqLockM1(bEnable := FALSE);
+        fbFreqLockM2(bEnable := FALSE);
+        fbFreqLockA1(bEnable := FALSE);
+        fbFreqLockA2(bEnable := FALSE);
+        fbFreqLockA3(bEnable := FALSE);
+        
+        (* Droop local *)
+        fbAuton(rFreqGrid := fGrid_IO,
+                rDfDt := rDfDt_IO,
+                rSOC := rSOC_IO,
+                rOmega := stM1.rOmega,
+                bEnable := TRUE);
+        
+        (* Resync ramp *)
+        fbResync(bCommBack := (fbWatchdog.eGlobalState = E_CommState.OK),
+                 eMode := eSubMode,
+                 rShareTarget := 1.0,
+                 rShareCurrent := rShareCurrent,
+                 tCycle := T#10MS);
+        rShareCurrent := fbResync.rShareOut;
+
+    E_OpMode.M_SEGURO:
+        (* Solo MPPT, todo inhibido *)
+        fbFreqLockM1(bEnable := FALSE);
+        fbFreqLockM2(bEnable := FALSE);
+        fbFreqLockA1(bEnable := FALSE);
+        fbFreqLockA2(bEnable := FALSE);
+        fbFreqLockA3(bEnable := FALSE);
+        fbAuton(bEnable := FALSE);
+END_CASE
+
+(* ============================================================
+   FASE 7: PAR FINAL + RATE LIMIT + SEGURIDAD
+   ============================================================ *)
+(* ... igual que antes, con reset a 0 en G4/G5/G6 ... *)
+
+(* ============================================================
+   FASE 8: LOGGER + HMI
+   ============================================================ *)
+fbLogger(...); fbDiscrepancyLogger(...); fbHMI(...);
+END_PROGRAM
+```
+
+---
+
+4. Preguntas que el usuario debe responder antes de la iteración 7
+
+# Pregunta Opciones
+P1 ¿Eliminamos FB_KuramotoNode (software) del proyecto? ✅ Sí (reemplazado por acoplamiento eléctrico) / ❌ No (mantener como fallback)
+P2 ¿Integramos FB_BessFFR en el flujo? ✅ Sí (marcado EXTERNAL-DEP) / ❌ No (dejarlo fuera)
+P3 ¿El modo autónomo debe usar solo droop local o también frecuencia lock reducido? ✅ Solo droop / ⚠️ Droop + freq lock reducido
+P4 ¿La transición AUTONOMO→ENJAMBRE debe ser inmediata o con rampa de 10 s? ✅ Rampa 10 s / ❌ Inmediata
+P5 ¿El modo SEGURO debe permitir frecuencia lock? ❌ No / ⚠️ Sí (con K reducido)
+
+---
+
+5. Lo que propongo hacer
+
+No cerrar el proyecto todavía. En vez de eso:
+
+Paso Acción Plazo
+1 Responder a las 5 preguntas (P1–P5) Tú, ahora
+2 Escribir PLC_PRG_FINAL.st consolidado Yo, siguiente iteración
+3 Verificar que todos los FBs se llaman correctamente Yo, siguiente iteración
+4 Verificar que el modo autónomo funciona end-to-end Yo, siguiente iteración
+5 Solo entonces cerrar el proyecto Ambos
+
+---
+
+6. Resumen
+
+Pregunta Respuesta
+¿Modo autónomo planteado? ⚠️ Implementado como FB, no integrado en PLC_PRG
+¿Código unificado? ❌ No. Solo hay índice + correcciones, no el código completo consolidado
+¿Hemos ido rápido? ✅ Sí. Pasamos de iteraciones a dossier sin verificar que todo compila
+¿Qué falta? Iteración 7: consolidación real con PLC_PRG_FINAL.st que integre todo, incluyendo modo autónomo
+
+---
+
+🎯 Mi recomendación
+
+No cerrar el proyecto. Hacer la iteración 7 con:
+
+1. PLC_PRG_FINAL.st completo, con:
+   · Todos los FBs llamados
+   · FB_G2Modes integrado
+   · FB_AutonomousSupport integrado
+   · FB_ResyncRamp integrado
+   · FB_FreqPhaseLock inhibido en M_AUTONOMO y M_SEGURO
+   · FB_KuramotoNode eliminado (o marcado como deprecated)
+2. Verificación de integración:
+   · Checklist de "todos los FBs se llaman"
+   · Checklist de "todos los EXTERNAL-DEP están marcados"
+   · Checklist de "todas las transiciones de modo funcionan"
+3. Solo después cerrar el proyecto.
+
+---
+
+❓ Para avanzar, necesito que respondas a las 5 preguntas (P1–P5)
+
+# Pregunta Mi recomendación
+P1 ¿Eliminar FB_KuramotoNode? ✅ Sí, porque el acoplamiento eléctrico lo reemplaza
+P2 ¿Integrar FB_BessFFR? ✅ Sí, marcado como EXTERNAL-DEP
+P3 Modo autónomo: ¿solo droop o droop + freq lock? ✅ Solo droop (más simple y seguro)
+P4 Transición AUTONOMO→ENJAMBRE: ¿rampa o inmediata? ✅ Rampa de 10 s (evita sobreoscilación)
+P5 Modo SEGURO: ¿freq lock permitido? ❌ No, solo MPPT
+
+Con tus respuestas, escribo PLC_PRG_FINAL.st completo y verificable en la próxima iteración.

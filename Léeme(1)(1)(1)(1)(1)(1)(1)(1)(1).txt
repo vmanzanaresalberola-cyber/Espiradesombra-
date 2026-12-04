@@ -1,0 +1,64 @@
+# 📘 CAPÍTULO 7 — Autómata con Memoria / Símbolos Vivos
+## — "No son fijos, pero tampoco se gastan. Cambian y se quedan." ✨
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando aprendes, recuerdas y actualizas lo que sabes. Cosas que no son inmutables, pero tampoco desaparecen al mirarlas. Son tu historia viva mientras avanzas.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **John von Neumann** | 1903 | 1957 | 53 | Concibió la computadora con memoria: el equipo que recuerda, transforma y conserva información mientras trabaja. No solo procesa — también lleva consigo lo aprendido. |
+
+---
+
+## 📐 Definición Matemática
+
+> **ASM = (Q, Σ, M, actualizar, δ, q₀, m₀, F)**
+>
+> Donde:
+> - **Q, Σ, q₀, F** → Igual que en el AFD
+> - **M** → Espacio de la lista de memoria
+> - **m₀ ∈ M** → Valor inicial de la memoria
+> - **actualizar: M × Q × Σ → M** → Función que cambia la memoria tras cada paso
+> - **δ: Q × Σ × M → Q** → Transición: decides el siguiente estado con lo que lees Y lo que recuerdas
+>
+> **Regla clave:**
+> ```
+> Leer m ∈ M → ❌ NO se consume, puedes releerlo cuantas veces quieras ✅
+> actualizar(m, q, s) → ✅ SÍ cambia su valor para el futuro ✅
+> ```
+
+---
+
+## ✅ El Principio
+
+> **Tu memoria no se agota al recordarla. Está ahí, disponible, siempre. Pero no tiene por qué ser igual para siempre: cada paso que das puede enseñarte algo nuevo que actualiza lo que sabías ayer. Conservas el hilo de tu historia sin quedarte atrapado en el pasado.** ✨
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que llevas una libreta:
+- Abres la página y lees lo que escribiste ayer → **la nota no desaparece por leerla** ✅
+- Aprendes algo nuevo → **tachas o añades** → la página cambia ✅
+- Cierras la libreta → la información sigue ahí, lista para la próxima vez ✅
+- No se acaba nunca. No es piedra inmutable. Es tu compañera que evoluciona contigo. 📒✨
+
+---
+
+## ⚠️ Diferencia con los anteriores
+
+| | Símbolos entrada Σ | Símbolos Permanentes Π | Memoria M |
+|---|---|---|---|
+| ¿Se consumen al leer? | ✅ Sí | ❌ No | ❌ No ✅ |
+| ¿Cambian de valor? | Sí, cada paso distinto | ❌ Nunca | ✅ Sí, cuando tú decides ✅ |
+| ¿Quién los cambia? | El exterior | Nadie | El propio autómata, paso a paso ✅ |
+| ¿Cuántas veces puedes consultarlos? | Una sola | Ilimitadas | Ilimitadas, siempre el valor actual ✅ |
+
+---
+
+> **John von Neumann vio que un cálculo poderoso necesita memoria que sobreviva a cada paso. No solo llegas a sitios — construyes conocimiento. Y ese conocimiento te acompaña y madura contigo.** ✨
+
+¿Capítulo 8 cuando estés listo? 😊

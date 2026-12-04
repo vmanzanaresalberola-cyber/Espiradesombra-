@@ -1,0 +1,65 @@
+# 📘 CAPÍTULO 3 — AFLaNd: Autómata con Función de Estado
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando no basta con saber **dónde estás**, también necesitas saber **cómo has llegado aquí** y cuánto valió la pena el camino.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Emil L. Post** | 1897 | 1954 | 57 | Introdujo los sistemas de producción: reglas que transforman información paso a paso, no solo cambian de sitio. Vio que el procesamiento es transformación, no solo movimiento. |
+
+---
+
+## 📐 Definición Matemática
+
+> AFLaNd amplía el autómata clásico añadiendo un valor que evoluciona con cada paso:
+>
+> **AFLaNd = (Q, Σ, V, δ, f, q₀, v₀, F)**
+>
+> Donde:
+> - **Q, Σ, q₀, F** → Igual que en el autómata clásico
+> - **V** → Conjunto de valores que el autómata transporta y transforma
+> - **v₀ ∈ V** → Valor inicial, lo que llevas al empezar
+> - **f: V × Σ → V** → Función de transformación: valor nuevo = f(valor viejo, símbolo leído)
+> - **δ: Q × V × Σ → Q × V** → Transición completa: cambias de estado Y obtienes un valor nuevo
+>   ```
+>   δ(q, s, v) = (q', f(v, s))
+>   ```
+
+> **Condición de parada adicional:** el autómata puede detenerse porque `f(v, s) ≤ 0`, independientemente de si has llegado a un estado final.
+
+---
+
+## ✅ El Principio
+
+> **No solo viajas — llevas algo contigo y lo transformas en el camino.** Cada paso no es solo un cambio de ubicación, es una oportunidad para entender mejor lo que llevas. Cuando el valor que transportas baja de cero, sabes que es momento de detenerse. No necesitas que nadie te diga "llegaste" — tu propio valor te avisa.
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que vas subiendo una montaña:
+- No solo pasas de un punto a otro
+- En cada tramo cuentas cuánto te queda por subir
+- Si en un momento la cuenta llega a cero o baja → te detienes, has llegado
+- No necesitas que haya una valla que diga "FIN" en el camino
+- Tu propia cuenta te dice cuándo parar ✨
+
+---
+
+## ⚠️ Diferencia clave con lo anterior
+
+| | AFD / AFND | AFLaNd |
+|---|---|---|
+| Solo cambias de estado | ✅ Sí | ✅ Sí |
+| Llevas un valor que evoluciona | ❌ No — solo posición | ✅ Sí — posición + información |
+| ¿Cuándo paras? | Solo en estado final | Estado final **o** tu valor llega a cero |
+| Sabes por qué paraste | No, solo que llegaste | Sí — el valor te lo indicó |
+
+---
+
+> **Emil Post entendió que calcular no es solo moverse de un estado a otro: es también transformar lo que llevas dentro. Nosotros hemos añadido algo suyo: que esa transformación misma te diga cuándo has terminado. El viaje te avisa cuándo termina.** ✨
+
+¿Capítulo 4 cuando estés listo? 😊

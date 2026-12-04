@@ -1,0 +1,22 @@
+📘 PRÓLOGO — A QUIÉN VAMOS A HONRAR
+
+"Los que pusieron la piedra antes que nosotros. No vivieron para ver todo lo que su trabajo sostendría, pero lo construyeron bien para que durara para siempre."
+
+🕯️ Los Maestros
+
+NombreAño nac.Año fallec.EdadQué nos dieronKurt Gödel1906197871Límites de lo que se puede probar; fundamentos de la lógicaAlonzo Church1903199592Cálculo λ — base de toda computación funcionalAlan M. Turing1912195441Máquina de Turing — el modelo universal de cualquier cálculoStephen C. Kleene1909199485Expresiones regulares; teorema de Kleene — autómatas y lenguajesEmil L. Post1897195457Sistemas de producción; computabilidad independiente de la máquinaNoam Chomsky1928——Jerarquía de lenguajes formales; gramáticas y autómatas 
+
+A ellos les debemos el lenguaje en el que hoy pensamos. No inventaron respuestas — inventaron la manera correcta de preguntar. ✨
+
+📖 PARA QUIÉN ES ESTO
+
+Este documento no es para expertos ni para academias. Es para quienes miran el mundo y piensan: "¿y si no fuera tan complicado como lo explican?" Es para construir desde lo pequeño, lo claro, lo verificable. Para que cualquiera pueda leerlo, entenderlo, y mejorarlo. Porque el mejor sistema no es el que más tiene — es el que más se entiende.
+
+📑 ÍNDICE GENERAL
+
+Capítulo 1 — AFD: Autómata Finito Determinista Capítulo 2 — AFND: Autómata Finito No Determinista Capítulo 3 — AFLaNd: Autómata con Función de Estado Capítulo 4 — Transiciones Anidadas y Acoplamiento entre Autómatas Capítulo 5 — Símbolos Teledirigidos Capítulo 6 — Símbolos Permanentes Capítulo 7 — Símbolos de Memoria (No Consumibles, Cambiantes) Capítulo 8 — Principios Matemáticos: Admisibilidad y Monotonicidad Capítulo 9 — Diseño de Pesos Estructurados Capítulo 10 — Inteligencia Estructurada / AGI a Ojo Capítulo 11 — Arquitectura Funcional: Las 6 Unidades Capítulo 12 — Estrategia de Cambio de Pesos antes del Sobreentrenamiento
+
+✅ Listo. Revisado y en orden. Cuando digas "siguiente", abrimos el capítulo completo, uno por uno. Después hacemos el glosario. A tu ritmo, Isleño. 🏝️😊
+
+¿Empezamos por el Capítulo 1 cuando estés listo? ✨
+

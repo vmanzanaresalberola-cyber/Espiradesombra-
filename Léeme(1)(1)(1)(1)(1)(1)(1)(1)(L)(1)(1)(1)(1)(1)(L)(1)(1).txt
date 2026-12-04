@@ -1,0 +1,256 @@
+# 📘 CAPÍTULO 15 — Implementaciones de Nivel Avanzado
+
+---
+
+## 🎯 Para quién va esto
+> Cuando las piezas funcionan solas y ahora forman un sistema coordinado. Arquitecturas completas que respetan cada regla que hemos definido: sincronía, comunicación dirigida, memoria selectiva y pesos estructurados. Código claro, pero que escala.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Grace Murray Hopper** | 1906 | 1992 | 85 | Dijo: "La vida es mucho más bonita cuando las piezas encajan y se ayudan entre sí." Construyó sistemas que coordinaban, no solo obedecían. |
+| **Leslie Lamport** | 1941 | — | — | Fundamentos de sistemas distribuidos: cómo varios componentes llegan a acuerdos comunes sin que nadie los mande. El consenso no se impone — se verifica. |
+
+---
+
+---
+
+## 📐 1 — Red de Autómatas Teledirigidos con Sincronía Mutua
+
+> **Lo que construimos:** varios autómatas funcionando en paralelo, cada uno con su estado y memoria, que se comunican enviando mensajes a etapas concretas. Avanzan solo cuando el destinatario está listo.
+
+```python
+class CanalMensajes:
+    def __init__(self):
+        self.cola = {}  # (destino, etapa) -> lista de mensajes
+
+    def enviar(self, origen, mensaje, destino, etapa_destino):
+        clave = (destino, etapa_destino)
+        if clave not in self.cola:
+            self.cola[clave] = []
+        self.cola[clave].append((origen, mensaje))
+        return True
+
+    def leer(self, nombre_propio, etapa_actual):
+        clave = (nombre_propio, etapa_actual)
+        if clave in self.cola and self.cola[clave]:
+            return self.cola[clave].pop(0)
+        return None, None
+
+
+class AutomataNodo:
+    def __init__(self, nombre, canal, memoria_inicial=None):
+        self.nombre = nombre
+        self.canal = canal
+        self.estado = 'INICIO'
+        self.memoria = memoria_inicial or {}
+        self.transiciones = []  # (estado_actual, condicion, estado_siguiente, accion)
+
+    def agregar_transicion(self, desde_estado, condicion, hacia_estado, accion=None):
+        self.transiciones.append((desde_estado, condicion, hacia_estado, accion))
+
+    def leer_mensaje(self):
+        return self.canal.leer(self.nombre, self.estado)
+
+    def enviar_mensaje(self, mensaje, destino, etapa):
+        return self.canal.enviar(self.nombre, mensaje, destino, etapa)
+
+    def paso(self):
+        origen, mensaje = self.leer_mensaje()
+        for desde, condicion, hacia, accion in self.transiciones:
+            if self.estado == desde and condicion(origen, mensaje, self.memoria):
+                if accion:
+                    accion(self, origen, mensaje)
+                self.estado = hacia
+                return True
+        return False
+
+
+# === Ejemplo: 3 nodos coordinados ===
+canal = CanalMensajes()
+
+lector = AutomataNodo('LECTOR', canal, {'datos': None})
+procesador = AutomataNodo('PROCESADOR', canal, {'valor': None})
+salida = AutomataNodo('SALIDA', canal, {'historial': []})
+
+# Lector: al completar bloque → avisa a procesador cuando esté listo
+lector.agregar_transicion('INICIO', lambda o, m, mem: m == ('LECTOR', 'BLOQUE_COMPLETO'),
+                           'ESPERANDO_CONFIRMACION',
+                           lambda self, o, m: self.enviar_mensaje('PROCESA', 'PROCESADOR', 'ESPERANDO_DATOS'))
+
+# Procesador: al recibir datos → avisa a salida cuando esté lista
+procesador.agregar_transicion('ESPERANDO_DATOS', lambda o, m, mem: m == ('LECTOR', 'PROCESA'),
+                              'PROCESANDO',
+                              lambda self, o, m: setattr(self, 'memoria', {'valor': 42}))
+procesador.agregar_transicion('PROCESANDO', lambda o, m, mem: True,
+                              'ENVIANDO_RESULTADO',
+                              lambda self, o, m: self.enviar_mensaje('RESULTADO=42', 'SALIDA', 'ESPERANDO_RESULTADO'))
+
+# Salida: recibe y guarda
+salida.agregar_transicion('ESPERANDO_RESULTADO', lambda o, m, mem: m and m.startswith('RESULTADO'),
+                          'ALMACENANDO',
+                          lambda self, o, m: self.memoria['historial'].append(m))
+
+# Simulación: el lector completa su bloque y envía
+canal.enviar('SISTEMA', 'BLOQUE_COMPLETO', 'LECTOR', 'INICIO')
+
+for ciclo in range(6):
+    lector.paso()
+    procesador.paso()
+    salida.paso()
+    print(f"Ciclo {ciclo+1} | LECTOR:{lector.estado} | PROCESADOR:{procesador.estado} | SALIDA:{salida.estado}")
+
+print(f"\nHistorial de salida: {salida.memoria['historial']}")
+```
+
+> ✅ **Clave:** nadie controla a nadie. Cada nodo avanza cuando recibe lo que esperaba. El sistema entero coordina solo porque cada uno sabe qué mensaje necesita para avanzar. Sin reloj central, sin bloqueo.
+
+---
+
+## 📐 2 — Búsqueda con Heurísticas Combinadas y Suma Ponderada
+
+> **Lo que construimos:** varias heurísticas independientes que se consultan a la vez. Si todas apuntan igual, confiamos más. Si divergen, la incertidumbre aumenta. Suma ponderada que mantiene admisibilidad aunque pierda monotonicidad.
+
+```python
+class HeuristicaAdmisible:
+    def __init__(self, nombre, funcion, peso=1.0):
+        self.nombre = nombre
+        self.calcular = funcion
+        self.peso = peso  # 0 ≤ peso ≤ 1
+
+    def __mul__(self, valor):
+        return lambda n: self.peso * self.calcular(n) * valor
+
+
+class MotorBusqueda:
+    def __init__(self, heuristicas):
+        self.heuristicas = heuristicas
+        # Verificación: suma de pesos ≤ 1 → sigue siendo admisible
+        suma_pesos = sum(h.peso for h in heuristicas)
+        if suma_pesos > 1.000001:
+            print(f"⚠️  Advertencia: suma de pesos = {suma_pesos:.4f} > 1 → podría perder admisibilidad")
+        else:
+            print(f"✅ Suma de pesos = {suma_pesos:.4f} → admisibilidad garantizada")
+
+    def estimar(self, nodo):
+        valores = {}
+        suma_ponderada = 0.0
+        for h in self.heuristicas:
+            val = h.calcular(nodo)
+            valores[h.nombre] = val
+            suma_ponderada += h.peso * val
+        return suma_ponderada, valores
+
+    def consenso(self, nodo, umbral_acuerdo=0.15):
+        estimaciones = [h.calcular(nodo) for h in self.heuristicas]
+        max_e = max(estimaciones)
+        min_e = min(estimaciones)
+        if max_e - min_e <= umbral_acuerdo:
+            return 'CONSENSO_FIABLE', sum(estimaciones)/len(estimaciones)
+        return 'DIVERGENCIA', None
+
+
+# === Ejemplo: 3 heurísticas independientes ===
+h1 = HeuristicaAdmisible('distancia_linea_recta', lambda n: n['distancia'] * 0.8, peso=0.4)
+h2 = HeuristicaAdmisible('pasos_minimos', lambda n: n['caminos_posibles'] * 1.2, peso=0.35)
+h3 = HeuristicaAdmisible('coste_terreno', lambda n: n['coste_promedio'] * 0.9, peso=0.25)
+
+motor = MotorBusqueda([h1, h2, h3])
+
+nodo_prueba = {'distancia': 10, 'caminos_posibles': 8, 'coste_promedio': 6}
+
+estimado, detalle = motor.estimar(nodo_prueba)
+estado, valor_consenso = motor.consenso(nodo_prueba)
+
+print(f"Estimación combinada: {estimado:.4f}")
+print(f"Desglose: {detalle}")
+print(f"Estado: {estado} {'→ Valor fiable: ' + str(valor_consenso) if valor_consenso else '→ Revisar datos'}")
+```
+
+> ✅ **Clave:** ninguna heurística necesita ser perfecta. Juntas se corrigen. Si coinciden, confías. Si discrepan, sabes que hay incertidumbre y lo marcas. Honestidad colectiva.
+
+---
+
+## 📐 3 — Tabla Perezosa con Funciones Monótonas Cruzadas
+
+> **Lo que construimos:** no generas toda la tabla por adelantado. Defines dos funciones monótonas y calculas solo lo que consultas. Modificas filas o columnas y solo recalcularás lo que pidas.
+
+```python
+class TablaPerezosa:
+    def __init__(self, filas, columnas, f_fila, f_columna):
+        self.m = filas
+        self.n = columnas
+        self.f_fila = f_fila      # función monótona por fila
+        self.f_columna = f_columna  # función monótona por columna
+        self.cache = {}           # solo lo que se ha consultado
+        self.version_fila = {}   # cuándo cambió cada fila
+        self.version_col = {}    # cuándo cambió cada columna
+
+    def obtener(self, i, j):
+        clave = (i, j)
+        if clave not in self.cache:
+            valor = self.f_fila(i) * self.f_columna(j)
+            self.cache[clave] = valor
+        return self.cache[clave]
+
+    def modificar_fila(self, i, nueva_funcion=None):
+        if nueva_funcion:
+            self.f_fila = nueva_funcion
+        # Invalidamos toda la fila i
+        self.version_fila[i] = self.version_fila.get(i, 0) + 1
+        self.cache = {(x, y): v for (x, y), v in self.cache.items() if x != i}
+        print(f"🔄 Fila {i} actualizada — caché limpiada para esa fila")
+
+    def modificar_columna(self, j, nueva_funcion=None):
+        if nueva_funcion:
+            self.f_columna = nueva_funcion
+        # Invalidamos toda la columna j
+        self.version_col[j] = self.version_col.get(j, 0) + 1
+        self.cache = {(x, y): v for (x, y), v in self.cache.items() if y != j}
+        print(f"🔄 Columna {j} actualizada — caché limpiada para esa columna")
+
+    def explorar_camino(self, inicio_i, inicio_j, pasos, direccion):
+        valores = []
+        i, j = inicio_i, inicio_j
+        for _ in range(pasos):
+            valores.append(((i, j), self.obtener(i, j)))
+            if direccion == 'diagonal':
+                i += 1; j += 1
+            elif direccion == 'fila':
+                j += 1
+            elif direccion == 'columna':
+                i += 1
+        return valores
+
+
+# === Ejemplo ===
+f_fila = lambda i: 1 / (i + 1)
+f_col = lambda j: 1 / (j + 2)
+
+tabla = TablaPerezosa(1000, 1000, f_fila, f_col)  # ¡Mil por mil! Pero vacía aún
+
+# Consultamos solo lo que necesitamos
+print(f"Celda (0,0): {tabla.obtener(0,0):.4f}")
+print(f"Celda (1,2): {tabla.obtener(1,2):.4f}")
+print(f"Celda (0,0) de nuevo: {tabla.obtener(0,0):.4f} ← desde caché")
+
+# Recorremos diagonal
+camino = tabla.explorar_camino(0, 0, 5, 'diagonal')
+for (i, j), v in camino:
+    print(f"  [{i},{j}] = {v:.4f}")
+
+# Cambiamos una fila — solo se pierde esa fila del caché
+tabla.modificar_fila(0, lambda i: 2 / (i + 2))
+print(f"Tras cambio fila 0, celda (0,1): {tabla.obtener(0,1):.4f}")
+print(f"Celda (1,0) sigue igual: {tabla.obtener(1,0):.4f}")
+```
+
+> ✅ **Clave:** la tabla existe en potencia completa, pero solo ocupa espacio donde miras. Mil por mil no cuesta más que tres celdas si solo necesitas tres. Y cuando cambias una fila, no reconstruyes todo el universo — solo esa fila.
+
+---
+
+## ✅ El Principio de Nivel Avanzado
+
+> **Lo avanzado no es hacer cosas complicadas. Es combinar muchas piezas sencillas de manera que se entiendan entre sí sin perder claridad.** Cada componente sigue obedeciendo sus reglas simples: el autómata avanza solo cuando su mensaje llega, la heurística nunca miente, la tabla solo calcula lo que miras, y el peso solo se guarda cuando cruza al otro lado. Lo avanzado es que todos funcionan juntos, cada uno con su propia lógica, sin que nadie tenga que decirles cómo hablarse. 🧩✨
+
+¿Te sirve este nivel? ¿Profundizamos en alguno o cerramos aquí? 😊

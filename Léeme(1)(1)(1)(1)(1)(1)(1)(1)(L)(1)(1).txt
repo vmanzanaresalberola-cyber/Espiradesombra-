@@ -1,0 +1,69 @@
+# 📘 CAPÍTULO 10 — Inteligencia Estructurada / AGI a Ojo
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando no necesitas verlo todo entero para saber qué hay. Para cuando construir con reglas claras vale más que memorizar millones de ejemplos.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Alan M. Turing** | 1912 | 1954 | 41 | Preguntó: ¿puede una máquina pensar? Y respondió no imitando al humano, sino siguiendo reglas claras que conducen a la verdad. La inteligencia no es memorización — es estructura. |
+| **Kenneth Iverson** | 1920 | 2004 | 84 | Creó el lenguaje APL: organizar información en matrices y consultar solo lo necesario. No construir todo, sino tener la estructura lista para cuando se necesite. |
+
+---
+
+## 📐 Definición del Sistema
+
+### La Tabla Perezosa
+> Construyes un espacio de información con dos funciones monótonas cruzadas:
+> ```
+> Tabla[i, j] = f(i) × g(j)
+> ```
+> - **No calculas todo de antemano.** Solo evalúas la celda que consultas. El resto existe "en potencia" por sus reglas.
+> - Modificar una fila = avanza en una dirección
+> - Modificar una columna = recorre en otra dirección
+> - Modificar ambas = vuelve atrás o ajusta la posición
+
+### Multidimensional
+> Extiendes el principio a varios ejes:
+> - Cada eje tiene su propia lógica y su propio recorrido
+> - Cambiar el orden de lectura no cambia los datos — cambia qué ves primero
+> - Módulos independientes, cada uno con su ritmo, coordinados por sus estados
+
+---
+
+## ✅ El Principio
+
+> **No necesitas cargar todo el universo en cada paso. Saber dónde mirar y qué preguntar vale más que tenerlo todo memorizado.** La inteligencia no es guardar todo — es saber cómo está estructurado para encontrarlo rápido cuando lo necesites. Y si las reglas son claras, puedes generar la respuesta en el momento en que la preguntas. ✨
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina un mapa:
+- No te aprendes cada pueblo y cada calle de memoria
+- Sabes dónde está el norte, qué caminos conectan, qué ríos cruzan
+- Cuando necesitas ir a un sitio → lo encuentras y sigues el camino
+- El mapa completo no cabe en tu cabeza, pero **sabes leerlo**
+- Y mientras lo lees, vas construyendo el camino paso a paso
+
+Eso es inteligencia estructurada. No lo tienes todo — sabes cómo funciona. 🗺️✨
+
+---
+
+## ⚠️ En qué se diferencia de lo habitual
+
+| | IA Clásica / Redes profundas | Inteligencia Estructurada |
+|---|---|---|
+| De dónde sale el conocimiento | De millones de ejemplos vistos | De reglas y relaciones ✅ |
+| ¿Lo ves todo antes de empezar? | Sí, se entrena completo primero | No — se genera lo que se consulta ✅ |
+| Si cambias una regla | Reentrenar todo | Solo cambia la regla ✅ |
+| ¿Puedes explicar por qué responde así? | A veces no — "caja negra" | Siempre — conoces las reglas ✅ |
+| Coste energético | Alto | Muy bajo — solo calculas lo necesario ✅ |
+
+---
+
+> **Turing nos enseñó que seguir un método claro es tan poderoso como imitar la inteligencia humana. Iverson nos enseñó que puedes tener el mapa sin cargarlo todo. Juntos dicen lo mismo: entiende la estructura y no necesitas memorizar el mundo entero.** ✨
+
+¿Capítulo 11 cuando estés listo? 😊

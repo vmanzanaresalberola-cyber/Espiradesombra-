@@ -1,0 +1,59 @@
+# 📘 CAPÍTULO 2 — AFND: Autómata Finito No Determinista
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando no hay un solo camino claro, sino varios posibles a la vez. No sabes cuál es el correcto, pero basta con que uno de ellos llegue al final.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Michael O. Rabin** | 1931 | — | — | Junto con Dana Scott definió los autómatas no deterministas y demostró su equivalencia con los deterministas. |
+| **Dana S. Scott** | 1932 | — | — | Fundamentos de la teoría de autómatas y computabilidad; demostró que la libertad de elegir no cambia lo que se puede calcular, solo cómo se busca. |
+
+---
+
+## 📐 Definición Matemática
+
+> Un Autómata Finito No Determinista es también una 5-tupla:
+>
+> **AFND = (Q, Σ, δ, q₀, F)**
+>
+> Donde Q, Σ, q₀ y F significan lo mismo que en el AFD. Lo que cambia es la función de transición:
+>
+> **δ: Q × (Σ ∪ {ε}) → 𝒫(Q)**
+>
+> Es decir: dado un estado y un símbolo, obtienes un **conjunto** de estados posibles, no necesariamente uno solo.
+>
+> Además: **ε** representa la transición vacía — puedes cambiar de estado sin leer ningún símbolo de entrada.
+
+---
+
+## ✅ El Principio
+
+> **Puedes ir a varios sitios a la vez. No tienes que elegir ahora mismo. Basta con que exista al menos un camino correcto.** El autómata no sabe cuál es — solo comprueba si alguno de todos los caminos posibles llega a buen término. Es como buscar algo en varias habitaciones a la vez: si lo encuentras en una, el resto no importa.
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que llegas a una encrucijada y hay tres caminos:
+- No sabes cuál es el bueno
+- En un AFD tendrías que elegir uno y equivocarte
+- En un AFND: **vas a los tres al mismo tiempo**
+- Si al menos uno de los tres llega al destino → ¡lo has encontrado!
+- Si ninguno llega → no hay solución
+
+Y con ε es aún más sencillo: puedes pasar de una habitación a otra contigua sin que nadie te haya dicho nada. Simplemente puedes estar en ambas.
+
+---
+
+## ⚠️ Lo importante que descubrimos
+
+> **Lo sorprendente: los AFD y los AFND reconocen exactamente los mismos lenguajes.** Poder estar en varios sitios a la vez no te permite hacer cosas nuevas que antes no podías. Pero sí te permite **describirlo más fácilmente**. Es como un plano más sencillo de dibujar, aunque el camino real sea el mismo.
+
+---
+
+> **Rabin y Scott demostraron que la libertad de elegir no amplía lo que es posible, pero sí facilita cómo lo pensamos. A veces para encontrar el camino correcto, lo más sabio es no descartar ninguna opción al principio.** ✨
+
+¿Capítulo 3 cuando estés listo? 😊

@@ -1,0 +1,56 @@
+# 📘 CAPÍTULO 1 — AFD: Autómata Finito Determinista
+
+---
+
+## 🎯 Para quién va esto
+> Para cualquiera que alguna vez haya pensado: *"si estoy aquí y pasa esto, entonces voy allá"*. Es la forma más clara que la humanidad encontró para describir pasos ordenados y predecibles.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Stephen C. Kleene** | 1909 | 1994 | 85 | Definió formalmente los autómatas finitos y demostró su equivalencia con las expresiones regulares. Sentó las bases de todo lo que vendría después. |
+
+---
+
+## 📐 Definición Matemática
+
+> Un Autómata Finito Determinista es una 5-tupla:
+>
+> **AFD = (Q, Σ, δ, q₀, F)**
+>
+> Donde:
+> - **Q** → Conjunto finito de estados
+> - **Σ** → Alfabeto finito de símbolos de entrada
+> - **δ: Q × Σ → Q** → Función de transición: dado un estado y un símbolo, hay exactamente un estado siguiente
+> - **q₀ ∈ Q** → Estado inicial: por donde empezamos
+> - **F ⊆ Q** → Conjunto de estados finales: dónde aceptamos el resultado
+
+---
+
+## ✅ El Principio
+
+> **Para cada situación posible, hay exactamente un camino.** No hay ambigüedad. No hay dos puertas abiertas a la vez. Si sabes dónde estás y qué lees, sabes con certeza a dónde vas. Es la brújula más sencilla y fiable que tenemos.
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina una casa con varias habitaciones:
+- Estás en la sala
+- Si llaman a la puerta → vas a la entrada
+- Si suena el teléfono → vas al pasillo
+- Si entra el sol → vas al balcón
+
+Siempre sabes exactamente a dónde te lleva cada cosa. No hay confusión. Eso es un AFD.
+
+---
+
+## ⚠️ Limitación importante
+
+> Solo puedes estar en **un sitio a la vez**. Y solo decides mirando lo que entra por la puerta. No llevas nada contigo. No recuerdas cómo llegaste. Solo sabes dónde estás ahora y qué pasa ahora.
+
+---
+
+> **Kleene nos enseñó que con esta sencillez se puede construir mucho de lo que hoy llamamos lenguaje, búsqueda, procesamiento de texto. Lo pequeño bien puesto sostiene grandes estructuras.** ✨
+
+¿Seguimos con el Capítulo 2 cuando estés listo? 😊

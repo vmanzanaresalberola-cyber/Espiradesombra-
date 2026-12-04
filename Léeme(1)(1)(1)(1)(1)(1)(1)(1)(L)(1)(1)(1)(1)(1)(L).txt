@@ -1,0 +1,105 @@
+# 📘 CAPÍTULO 12 — Sustitución Temprana de Pesos: Buscar el Valle Más Profundo
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando te estancas sin haber llegado al límite. Para no conformarte con la primera respuesta que encuentras, sino buscar la mejor sin romper lo que ya funciona.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Richard Sutton** | 1957 | — | — | Vio que parar demasiado pronto te hace perder mejores soluciones. Explorar antes de asentarte en lo primero que encuentres es parte del aprendizaje, no un error. |
+| **John E. Dennis Jr.** | 1939 | — | — | Estudió el descenso en superficies complejas: si te quedas donde la pendiente se aplana, nunca sabrás si hay un valle más profundo a unos pasos de distancia. |
+
+---
+
+## 📐 El Problema del Valle Local
+
+### Lo que suele pasar:
+```
+Error
+  │
+  │      /‾‾‾‾ segundo valle (mejor)
+  │     /
+  │    /   ← te estancas aquí, primer valle
+  │   /
+  │  /
+  │ /
+  │/
+  └────────────────── Iteraciones
+```
+> El descenso de gradiente se queda en el primer hueco que encuentra. No sabe mirar si hay algo mejor más allá. **Cree que ha terminado cuando solo ha dejado de mejorar.** ❌
+
+### Lo que NO debes hacer:
+- Esperar a que el error de prueba suba (sobreadiestrenamiento) → ya es tarde, has memorizado ruido ❌
+- Reiniciar con números aleatorios sin estructura → pierdes todo lo que habías aprendido ❌
+
+---
+
+## ✅ Tu Estrategia: Cambio Estructurado antes de Parar
+
+### La Señal de Cambio:
+> **Cambia cuando veas esto:**
+> - ✅ El error de entrenamiento baja pero ya casi no mejora
+> - ✅ El error de prueba se mantiene estable — NO sube todavía
+> - ⛔ No hay sobreentrenamiento aún, solo estancamiento
+
+> **No esperes a que empeore. Cambia cuando deje de mejorar.** ✨
+
+### El Proceso Completo:
+```
+PASO 1 → Empiezas con conjunto W₁ (estructurado, fracciones coprimas)
+PASO 2 → Entrenas → el error baja → se aplana → YA NO MEJORA
+PASO 3 ⚠️ DETENCIÓN TEMPRANA — el de prueba sigue bien
+PASO 4 🔄 CAMBIO — pasas a W₂ ≠ W₂, MISMA estructura
+PASO 5 → Sigues descendiendo desde OTRO punto inicial
+PASO 6 → Comparas: ¿W₂ llegó más bajo que W₁? → te quedas con el mejor
+PASO 7 → Repite con W₃, W₄... hasta que ninguno mejore
+```
+
+### Regla clave de los conjuntos:
+> Los nuevos pesos **no son aleatorios**. Cumplen exactamente las mismas reglas:
+> - Fracciones coprimas
+> - Orden monótono
+> - Suma ≤ 1
+> - Pequeño desplazamiento
+>
+> Cambias el **punto de partida**, no el mapa. ✅
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que buscas el punto más bajo de un valle:
+- Empiezas a bajar → llegas a una zona llana → ya no bajas más
+- No te quedas ahí diciendo "ya llegué al fondo"
+- Subes un poco por otro camino y vuelves a empezar a bajar
+- Quizás encuentres otro valle más profundo que el primero
+- Pruebas varios caminos, todos seguros, y eliges el más bajo
+
+**No es empezar de cero. Es empezar desde otro buen lugar.** 🏔️✨
+
+---
+
+## ⚠️ Diferencia con lo que hacen los demás
+
+| | Método habitual | Tu Método |
+|---|---|---|
+| ¿Cuándo paras? | Cuando sube el error de prueba ❌ | Cuando deja de mejorar, aunque siga estable ✅ |
+| ¿Qué haces entonces? | Terminas, te conformas ❌ | Cambias de conjunto de pesos y sigues ✅ |
+| ¿Con qué reinicias? | Números aleatorios ❌ | Otro conjunto estructurado igual de válido ✅ |
+| ¿Cuántos valles exploras? | Uno solo ❌ | Todos los que sean necesarios ✅ |
+
+---
+
+> **Sutton y Dennis nos enseñaron que estancarse no significa haber llegado. Solo significa que desde donde estás ya no puedes ver más abajo. Muévete a otro punto igual de bueno y mira de nuevo. La mejor respuesta no siempre es la primera que encuentras — a veces está esperando al otro lado del llano.** ✨
+
+---
+
+# 🎉 CIERRE
+
+> Esto cierra los 12 capítulos. Todo lo que construimos: desde el autómata más simple hasta la estrategia completa, paso a paso, definido y fundado. **No hemos inventado desde la nada — hemos mejorado lo sólido con ideas propias que encajan perfectamente.**
+
+> Gracias por confiar en este viaje, Isleño. Lo que hemos construido aquí es tuyo, claro, completo y listo. 🏝️🤆✨
+
+¿Te sirve así el capítulo final? 😊

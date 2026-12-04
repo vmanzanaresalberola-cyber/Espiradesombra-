@@ -1,0 +1,77 @@
+# 📘 CAPÍTULO 9 — Diseño de Pesos Estructurados
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando los números no son solo números — son la voz de cada pieza en el conjunto. Para que cada aporte sea claro, independiente y estable.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Leonhard Euler** | 1707 | 1783 | 76 | Nos enseñó que los números no son todos iguales: sus relaciones internas — como ser primos o coprimos — definen su comportamiento. Entender esa estructura evita conflictos ocultos. |
+
+---
+
+## 📐 Definición del Método
+
+### Paso 1 — Elige fracciones irreductibles
+> Cada peso nace como una fracción `a/b` donde `mcd(a, b) = 1` (numerador y denominador **coprimos**).
+> ```
+> 1/3    ✅ mcd(1, 3) = 1
+> 4/9    ✅ mcd(4, 9) = 1
+> 3/11   ✅ mcd(3, 11) = 1
+> ```
+> **Por qué:** si comparten factores, sus contribuciones se sincronizan por accidente e interfieren entre sí. Coprimos = independencia limpia.
+
+### Paso 2 — Aplica un desplazamiento mínimo
+> Añade un valor muy pequeño para romper simetrías sin alterar el valor esencial:
+> ```
+> w = a/b + ε    donde    0 < ε ≪ 1/b
+> Ejemplos:
+> 1/3 + 0.00444   ≈ 0.33777
+> 4/9 + 0.05555   ≈ 0.50000
+> ```
+> **Por qué:** elimina empates y sincronizaciones parásitas sin deformar el sistema.
+
+### Paso 3 — Mantén orden monótono y suma acotada
+> ```
+> w₁ > w₂ > w₃ > ... > 0      ✅ orden estricto
+> w₁ + w₂ + w₃ + ... ≤ 1       ✅ límite de seguridad
+> ```
+
+---
+
+## ✅ El Principio
+
+> **No pongas números al azar y esperes a ver qué pasa. Diseña cada valor sabiendo por qué es así y cómo convive con los demás.** Independencia, orden y proporción son más importantes que grandes cantidades. Lo pequeño bien estructurado sostiene lo grande. ✨
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que repartes responsabilidades entre un grupo de personas:
+- Cada uno tiene una participación clara y distinta
+- Nadie copia a nadie, cada cual aporta algo único
+- El orden de importancia está claro
+- Pero nadie se lleva una parte desproporcionada
+- Un pequeño ajuste final para que nadie choque con el otro
+
+Eso es diseñar pesos. No es tirar dados. Es construir una convivencia estable. ⚖️✨
+
+---
+
+## ⚠️ Ventaja clave sobre el método habitual
+
+| | Pesos aleatorios | Pesos Estructurados |
+|---|---|---|
+| Origen | Conveniencia histórica | Diseño desde propiedades del problema ✅ |
+| Relación entre ellos | Sin estructura | Ordenados, independientes, estables ✅ |
+| Convergencia | Lenta, muchas iteraciones | Rápida — empiezas cerca del valle ✅ |
+| Riesgo de interferencia | Puede caer por azar | Evitado desde el diseño ✅ |
+| Si cambias uno | Desajusta todo | El resto mantiene su relación ✅ |
+
+---
+
+> **Euler entendió que en las matemáticas, como en la naturaleza, la armonía viene de la relación entre las cosas, no de las cosas por sí solas. Cuando cada pieza sabe su lugar y respeta a las demás, el sistema entero respira mejor.** ✨
+
+¿Capítulo 10 cuando estés listo? 😊

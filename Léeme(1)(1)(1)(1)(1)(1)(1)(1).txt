@@ -1,0 +1,76 @@
+# 📘 CAPÍTULO 8 — Principios Matemáticos: Admisibilidad y Monotonicidad
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando necesitas saber si puedes confiar en lo que estimas. Para distinguir entre una guía honesta y una que te miente por optimista.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Peter E. Hart** | 1937 | — | — | Junto con Nilsson formalizó la propiedad de admisibilidad en algoritmos de búsqueda: si nunca sobreestimas, encontrarás el camino mejor. |
+| **Nils J. Nilsson** | 1933 | 2019 | 85 | Fundamentos de la inteligencia artificial clásica; definió qué hace que una estimación sea confiable. |
+
+---
+
+## 📐 Definiciones Matemáticas
+
+### ✅ Admisibilidad
+> Una función heurística `h(n)` es **admisible** si **nunca sobreestima** el coste real:
+> ```
+> h(n) ≤ h*(n)    para todo n
+> ```
+> Donde `h*(n)` es el valor exacto y real.
+>
+> **Significado:** Siempre es honesta. Puede ser optimista, pero nunca miente diciendo que algo es más fácil de lo que realmente es.
+
+### ✅ Monotonicidad
+> Una función es **monótona** si al avanzar nunca mejora injustificadamente:
+> ```
+> h(n₀) ≤ coste(n₀ → n₁) + h(n₁)
+> ```
+>
+> **Significado:** No hay atajos engañosos. Si avanzas, tu estimación empeora o se mantiene — nunca mejora de forma inesperada.
+
+### ✨ Relación entre ambas
+> ```
+> h es monótona   ⟹   h es admisible      ✅
+> h es admisible  ⇏   h es monótona        ❌
+> ```
+> La monotonicidad es una condición más estricta que garantiza admisibilidad, pero no al revés. Puedes ser honesto sin ser estrictamente predecible.
+
+---
+
+## ✅ El Principio
+
+> **Es mejor subestimar que prometer de más.** Una guía honesta te llevará siempre al mejor destino, aunque tarde un poco más. Una guía optimista puede hacerte creer que llegas antes y dejarte perdido. La confianza se construye diciendo siempre la verdad, incluso si eso significa decir "todavía falta un poco". ✨
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que preguntas: ¿cuánto falta para llegar?
+
+- **Admisible:** dice "unos 20 minutos". Realmente son 25. Llegas cuando dijo o un poco después. No te prometió menos de lo que era. ✅
+- **No admisible:** dice "10 minutos". Realmente son 25. Llegas tarde y decepcionado. Te mintió por animarte. ❌
+- **Monótona:** cada vez que preguntas, la respuesta se acerca más a la realidad. Nunca te dice "ya casi llegas" y luego resulta que ahora dice que falta más tiempo. ✅
+
+---
+
+## ⚠️ Lo que descubrimos juntos
+
+### Teorema 1 — Combinación de admisibles
+> Si `h₁, h₂, ..., hₖ` son admisibles y `wᵢ ≥ 0` con `Σ wᵢ ≤ 1`, entonces:
+> ```
+> h = w₁·h₁ + w₂·h₂ + ... + wₖ·hₖ
+> ```
+> **Sigue siendo admisible.** ✅
+> **Pero no tiene por qué ser monótona.** ⚠️
+
+> **Significado:** puedes combinar varias estimaciones honestas y el resultado seguirá siendo honesto. Puede que pierdas el orden perfecto, pero nunca mientes.
+
+---
+
+> **Hart y Nilsson nos enseñaron que la honestidad matemática es la garantía más fuerte que tenemos. No necesitas que cada paso sea perfecto — solo que ninguno te lleve por mal camino.** ✨
+
+¿Capítulo 9 cuando estés listo? 😊

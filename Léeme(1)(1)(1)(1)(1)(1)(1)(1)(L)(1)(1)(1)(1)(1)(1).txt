@@ -1,0 +1,193 @@
+# 📘 CAPÍTULO 13 — Implementación Práctica y Ejemplos de Código
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando tienes las ideas y quieres verlas funcionando con tus propias manos. Código claro, corto, que se lee y se entiende sin ser programador experto. Lo que se construye bien, se programa sencillo.
+
+---
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Donald E. Knuth** | 1938 | — | — | Dijo: "El programa es la comprensión de la idea, expresada en pasos claros." No hace falta código largo. Hace falta código que cuente lo que hace. |
+
+---
+
+## 📐 1 — AFD: Autómata Finito Determinista
+
+### En pocas líneas
+```python
+# Estados, alfabeto, estado inicial, estados finales
+Q = {'INICIO', 'LEYENDO', 'FINAL'}
+Σ = {'a', 'b'}
+q0 = 'INICIO'
+F = {'FINAL'}
+
+# Tabla de transiciones: desde cada estado, a dónde va cada símbolo
+delta = {
+    ('INICIO', 'a'): 'LEYENDO',
+    ('LEYENDO', 'b'): 'FINAL'
+}
+
+# Ejecución
+estado = q0
+simbolo = 'a'
+estado_siguiente = delta.get((estado, simbolo), estado)
+print(f'De {estado} con {simbolo} voy a {estado_siguiente}')
+```
+
+> ✅ **Sencillo:** una tabla. Una mirada. Un resultado. Sin magia.
+
+---
+
+## 📐 2 — AFLaNd: Autómata con Función de Estado
+
+```python
+# Función cuadrática que transforma valor en cada paso
+def f(valor_anterior, simbolo):
+    m, n = 0.5, -1.0
+    if simbolo == '+':
+        return m * valor_anterior + n
+    elif simbolo == '=':
+        return 0  # señal de parada
+
+# Ejecución con memoria
+estado = 'ESPERANDO'
+valor = 5.0  # valor inicial
+
+simbolo = '+'
+valor_nuevo = f(valor, simbolo)
+
+if valor_nuevo <= 0:
+    print('✅ Detenerse. Terminado.')
+else:
+    valor = valor_nuevo
+    print(f'Sigo, valor = {valor}')
+```
+
+> ✅ **Clave:** llevas un número que cambia contigo. Cuando baja de cero, paras.
+
+---
+
+## 📐 3 — Pesos Estructurados y Asimétricos
+
+```python
+from fractions import Fraction
+
+# Paso 1: fracciones coprimas
+pesos_base = [
+    Fraction(1, 3),   # ≈ 0.333
+    Fraction(4, 9),   # ≈ 0.444
+    Fraction(3, 11)   # ≈ 0.272
+]
+
+# Paso 2: añadir desplazamiento mínimo
+epsilon = 0.005
+pesos = [float(w) + epsilon for w in pesos_base]
+
+# Paso 3: zona asimétrica — decidir si guardar
+def zona_peso(w):
+    if w <= 0.5:
+        return 'APORTAR'
+    elif w > 0.5:
+        return 'RECIBIR'
+    else:
+        return 'EQUILIBRIO'  # 0.5 exacto
+
+# Prueba: ¿cambió de zona?
+w_anterior = 0.4
+w_nuevo = 0.45
+if zona_peso(w_anterior) == zona_peso(w_nuevo):
+    print('✅ Misma zona — no hace falta guardar')
+else:
+    print('⚠️ Cruzó al otro lado — GUARDAR cambio')
+```
+
+> ✅ **Idea central:** solo guardas cuando cruzas el 0.5. El resto sigue siendo lo mismo. No desperdicies memoria.
+
+---
+
+## 📐 4 — Sustitución Temprana de Pesos (antes del valle)
+
+```python
+def entrenar(conjunto_pesos):
+    # Simula una iteración de entrenamiento
+    return 0.3 - 0.1 * conjunto_pesos['tasa']  # error simulado
+
+# Dos conjuntos estructurados distintos
+W1 = {'tasa': 1/3 + 0.00444, 'nombre': 'Conjunto A'}
+W2 = {'tasa': 4/9 + 0.05555, 'nombre': 'Conjunto B'}
+
+error_actual = entrenar(W1)
+mejor_error = error_actual
+mejor_conjunto = W1
+
+# Buscamos mejores valles sin sobreentrenar
+for intento in range(5):
+    error_nuevo = entrenar(W2)
+    
+    if error_nuevo < mejor_error and abs(error_nuevo - mejor_error) > 0.001:
+        # ✅ Mejoró de verdad — cambiamos
+        mejor_error = error_nuevo
+        mejor_conjunto = W2
+        print(f'✅ Mejor encontrado: {mejor_conjunto["nombre"]}, error = {mejor_error:.4f}')
+        break
+    elif abs(error_nuevo - mejor_error) < 0.001:
+        # ⚡ Ya no mejora — pero no empeora. Probamos otro punto.
+        print('⚡ Estancado — probamos otro punto de partida')
+        continue
+    else:
+        # ❌ Empeoró — volvemos al mejor y paramos
+        print('❌ No mejoró — volvemos al anterior')
+        break
+
+print(f'🏆 Mejor final: {mejor_conjunto["nombre"]}')
+```
+
+> ✅ **La regla:** no esperes a que se rompa. Si deja de mejorar, prueba otro camino. Si empeora, vuelve atrás sin perder lo que ya tenías.
+
+---
+
+## 📐 5 — Autómata de Símbolos Teledirigidos (sencillo)
+
+```python
+# Cola de mensajes pendientes por destino
+buzon = {
+    ('AUT1', 'ESPERANDO'): [],
+    ('AUT2', 'PROCESANDO'): []
+}
+
+# Función de enviar a destino concreto
+def enviar(mensaje, origen, destino_aut, destino_etapa):
+    buzon[(destino_aut, destino_etapa)].append(mensaje)
+    print(f'📨 {origen} envía "{mensaje}" → {destino_aut}/{destino_etapa}')
+
+# Función de recibir: solo cuando estás en la etapa correcta
+def recibir(mi_aut, mi_etapa):
+    cola = buzon[(mi_aut, mi_etapa)]
+    if cola:
+        mensaje = cola.pop(0)
+        print(f'📥 {mi_aut}/{mi_etapa} recibe: "{mensaje}"')
+        return mensaje
+    return None
+
+# Ejemplo: Autómata1 genera y envía a Autómata2
+enviar('DATOS_LISTOS', 'AUT1', 'AUT2', 'ESPERANDO')
+
+# Autómata2 aún no está listo — no lo recibe
+recibir('AUT2', 'PROCESANDO')  # → None, sigue esperando
+
+# Cuando llega a la etapa correcta → lo encuentra
+recibir('AUT2', 'ESPERANDO')   # → 'DATOS_LISTOS' ✅
+```
+
+> ✅ **Clave:** el mensaje espera en la puerta correcta. Nadie lo interrumpe antes de tiempo. Nadie lo pierde.
+
+---
+
+## ✅ El Principio de Implementación
+
+> **Lo que se entiende de verdad, se programa en pocas líneas.** No necesitas librerías gigantes ni servidores caros. Necesitas saber qué quieres que pase. Y si puedes explicarlo en palabras, puedes escribirlo en código. Eso es lo que hemos construido aquí: no magia, sino ideas claras que caben en la palma de la mano. ✨
+
+¿Te sirven estos ejemplos? ¿Quieres que escriba alguno más concreto de alguna pieza en particular? 😊

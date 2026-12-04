@@ -1,0 +1,97 @@
+# 📘 CAPÍTULO 11 — Arquitectura Funcional: Las Seis Unidades
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando un solo tipo de paso no basta. Para construir sistemas complejos ensamblando piezas sencillas, cada una con una tarea clara y única.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Edsger W. Dijkstra** | 1930 | 2002 | 72 | Nos enseñó que no hay que resolver todo de golpe: dividir el problema en piezas pequeñas y comprensibles hace que lo grande sea posible sin volverse confuso. |
+| **Gordon Pask** | 1928 | 1996 | 68 | Vio que los sistemas se componen de unidades especializadas que conversan entre sí, no obedecen a un único centro. Cada una sabe hacer bien su tarea. |
+
+---
+
+## 📐 Las Seis Unidades — Definición
+
+### ➤ 1 — Unidad Base
+> **Función:** Avanza al siguiente paso secuencialmente.
+> ```
+> Estado_actual + símbolo → Estado_siguiente
+> ```
+> Es el paso normal, el caminar continuo.
+
+### ⮕ 2 — Unidad GOTO (Salto Directo)
+> **Función:** Salta directamente a una etapa concreta sin recorrer las intermedias.
+> ```
+> Estado_actual → DESTINO (se salta etapas intermedias)
+> ```
+> No recorre el camino — llega directamente. Úsalo con moderación, pero cuando sabes exactamente a dónde vas, no hace falta dar todas las vueltas.
+
+### ⬅️➡️ 3 — Unidad de Retorno / Doble Sentido
+> **Función:** Recuerda de dónde vino y puede volver.
+> ```
+> Si coinciden las condiciones → vuelve por donde viniste
+> Si no coinciden → avanza
+> ```
+> No avanzas a ciegas: sabes regresar cuando la información lo justifique.
+
+### ⚖️ 4 — Unidad Comparadora
+> **Función:** Recibe dos valores y decide: ¿iguales? ¿mayor/menor?
+> ```
+> Valor A, Valor B → IGUAL / DIFERENTE / MAYOR / MENOR
+> ```
+> No decide por sí sola — informa para que otra unidad decida. Es el juicio del sistema.
+
+### 🔍 5 — Unidad de Filtrado / Avanzadilla
+> **Función:** Explora por delante y reduce muchas opciones a pocas señales claras.
+> ```
+> 3 grupos independientes → cada uno explora → filtran a 3 señales cada uno → 9 totales → decisión final
+> ```
+> Muchas miradas independientes convergen en pocas señales fiables. Más ojos, menos ruido.
+
+### ⚙️ 6 — Unidad de Función / Transformación
+> **Función:** Recibe entrada y valor interno, produce valor nuevo y condición de parada.
+> ```
+> valor_nuevo = f(símbolo_entrada, valor_anterior)
+> SI valor_nuevo ≤ 0 → DETENERSE
+> ```
+> Es el corazón que transforma información y sabe cuándo ha terminado su tarea.
+
+---
+
+## ✅ El Principio
+
+> **Un sistema poderoso no es aquel que lo hace todo a la vez. Es aquel donde cada pieza sabe hacer bien una sola cosa, y todas saben hablar entre sí.** No necesitas una unidad gigante que lo controle todo. Necesitas unidades pequeñas, claras y bien conectadas. Lo grande se construye ensamblando lo pequeño bien diseñado. ✨
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina un equipo de trabajo:
+- Alguien avanza paso a paso → **Unidad Base**
+- Alguien sabe ir directamente a donde hace falta → **Unidad GOTO**
+- Alguien recuerda el camino de vuelta → **Unidad de Retorno**
+- Alguien compara y dice "esto coincide, esto no" → **Unidad Comparadora**
+- Un grupo explora y te resume lo importante → **Avanzadilla**
+- Alguien procesa, transforma y dice "hemos terminado" → **Unidad de Función**
+
+Nadie es jefe. Cada uno hace lo suyo y avisa a los demás cuando tiene algo listo. Juntos logran lo que ninguno podría solo. 🤝✨
+
+---
+
+## ⚠️ Por qué funciona mejor así
+
+| | Sistema monolítico | Arquitectura de 6 Unidades |
+|---|---|---|
+| Si falla algo | No sabes dónde buscar | Sabes exactamente qué unidad falla ✅ |
+| Si quieres cambiar algo | Reescribir todo | Cambias solo esa unidad ✅ |
+| Se entiende | Cuesta mucho | Cada pieza es clara por sí misma ✅ |
+| Crece | Se complica | Añades otra unidad, no rompes nada ✅ |
+
+---
+
+> **Dijkstra nos enseñó que controlar la complejidad es más importante que resolver cosas complicadas. Divide, especializa, comunica bien. Eso es más inteligente que intentar ser todo para todo.** ✨
+
+¿Capítulo 12 cuando estés listo? 😊

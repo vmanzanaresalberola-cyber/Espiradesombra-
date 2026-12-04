@@ -1,0 +1,715 @@
+✅ CHECKLIST DE VERIFICACIÓN ESTÁTICA — v0.14
+
+Documento: ZZ-STATIC-VERIFICATION-v0.14
+
+Objetivo: Verificar el código v0.14 antes de compilar en CODESYS, sin necesidad de tener CODESYS instalado.
+
+Método: Revisión manual + grep sobre los archivos .st.
+
+Criterio de paso: Todas las verificaciones deben pasar antes de intentar compilar.
+
+---
+
+1. VERIFICACIÓN DE ESTRUCTURA
+
+V01 — Archivos presentes
+
+# Archivo Módulo Estado
+1 ZypyZape_Params.st 00_Types ☐
+2 ZypyZape_Interfaces.st 00_Types ☐
+3 FB_Encoder2Sensors.st 01_Sensors ☐
+4 FB_NodeReader.st 01_Sensors ☐
+5 FB_CouplingDetector.st 01_Sensors ☐
+6 FB_SectorTimer.st 01_Sensors ☐
+7 FB_PhasorAnalyzer.st 01_Sensors ☐
+8 FB_EtherCATMaster.st 02_Comms ☐
+9 FB_CommsWatchdog.st 02_Comms ☐
+10 FB_ZypyCollective.st 03_Control ☐
+11 FB_TauArbiter.st 03_Control ☐
+12 FB_ZypyDispatcher.st 03_Control ☐
+13 FB_ParRamp.st 03_Control ☐
+14 FB_FreqPhaseLock.st 03_Control ☐
+15 FB_WindCoherence.st 03_Control ☐
+16 FB_RingController.st 04_Ring ☐
+17 FB_RingSafety.st 04_Ring ☐
+18 FB_HarmonicMonitor.st 04_Ring ☐
+19 ZypyZape_Equations.st 05_Safety ☐
+20 FB_ChannelComparator.st 05_Safety ☐
+21 FB_SafetySupervisor.st 05_Safety ☐
+22 FB_SafetyDiagnostic.st 05_Safety ☐
+23 ZypyZape_Equations_Certified.st 05_Safety ☐
+24 FB_CyberStateMonitor.st 06_Cyber ☐
+25 FB_CyberZoneManager.st 06_Cyber ☐
+26 FB_DiscrepancyLogger.st 06_Cyber ☐
+27 FB_ResetManager.st 06_Cyber ☐
+28 FB_FatigueDetector.st 07_Diagnosis ☐
+29 FB_LossEstimator.st 07_Diagnosis ☐
+30 FB_CompareZypy.st 07_Diagnosis ☐
+31 FB_ModeManager.st 08_Integration ☐
+32 FB_G2Modes.st 08_Integration ☐
+33 FB_AutonomousSupport.st 08_Integration ☐
+34 FB_ResyncRamp.st 08_Integration ☐
+35 FB_BessFFR.st 08_Integration ☐
+36 FB_HMILogic.st 08_Integration ☐
+37 FB_DiagnosticLogger.st 08_Integration ☐
+38 FB_HMIAdapter.st 08_Integration ☐
+39 PLC_PRG_FINAL_v3.st 09_Main ☐
+
+Comando:
+
+```bash
+ls -1 ZypyZape_v0.14_Final/*/*.st | wc -l
+# Debe devolver 39
+```
+
+V02 — Orden de compilación
+
+# Verificación Criterio
+1 ZypyZape_Params.st compila primero ☐
+2 ZypyZape_Interfaces.st compila segundo ☐
+3 Ningún FB usa tipos definidos después ☐
+4 PLC_PRG_FINAL_v3.st compila último ☐
+
+Comando:
+
+```bash
+# Verificar que no hay referencias a tipos antes de su definición
+grep -n "E_Sector4\|E_GainMode\|ST_NodeState" ZypyZape_v0.14_Final/00_Types/*.st
+# Debe aparecer en Params/Interfaces, no en FBs
+```
+
+---
+
+2. VERIFICACIÓN DE TIPOS
+
+V03 — Tipos únicos (sin duplicados)
+
+# Tipo Definido en Duplicados Estado
+1 E_Half Params 0 ☐
+2 E_Sector4 Params 0 ☐
+3 E_GainMode Params 0 ☐
+4 E_ZypyState Params 0 ☐
+5 E_CouplingState Params 0 ☐
+6 E_NodeRole Params 0 ☐
+7 E_RingState Params 0 ☐
+8 E_PhaseHealth Params 0 ☐
+9 E_CommState Params 0 ☐
+10 E_OpMode Params 0 ☐
+11 E_Mode Params 0 ☐
+12 E_CyberState Params 0 ☐
+13 E_ArbitState Params 0 ☐
+14 E_SafetyEvent Params 0 ☐
+15 E_LogLevel Params 0 ☐
+16 ST_NodeState Interfaces 0 ☐
+17 ST_CouplingState Interfaces 0 ☐
+18 ST_KuramotoBus Interfaces 0 ☐
+19 ST_LogEntry Interfaces 0 ☐
+20 ST_HMIData Interfaces 0 ☐
+
+Comando:
+
+```bash
+for t in E_Half E_Sector4 E_GainMode E_ZypyState E_CouplingState E_NodeRole \
+         E_RingState E_PhaseHealth E_CommState E_OpMode E_Mode E_CyberState \
+         E_ArbitState E_SafetyEvent E_LogLevel; do
+  echo "=== $t ==="
+  grep -rn "TYPE $t" ZypyZape_v0.14_Final/
+done
+# Cada tipo debe aparecer exactamente 1 vez
+```
+
+V04 — Constantes únicas
+
+# Constante Valor Duplicados Estado
+1 EPS_SECTOR_CONSUME 0.15 0 ☐
+2 EPS_SECTOR_INVERT 0.15 0 ☐
+3 EPS_SECTOR_RING 0.12 0 ☐
+4 BESS_SECTOR_FRACTION 0.30 0 ☐
+5 PHI_FILTER_ALPHA 0.01 0 ☐
+6 K_OPT_NM_S2 7.234E5 0 ☐
+7 TAU_RATED_NM 1.333E6 0 ☐
+8 F_NOM_HZ 50.0 0 ☐
+
+Comando:
+
+```bash
+for c in EPS_SECTOR_CONSUME EPS_SECTOR_INVERT EPS_SECTOR_RING BESS_SECTOR_FRACTION \
+         PHI_FILTER_ALPHA K_OPT_NM_S2 TAU_RATED_NM F_NOM_HZ; do
+  echo "=== $c ==="
+  grep -rn "$c *:" ZypyZape_v0.14_Final/
+done
+# Cada constante debe declararse 1 vez
+```
+
+---
+
+3. VERIFICACIÓN DE INTERFACES
+
+V05 — Structs completos
+
+# Struct Campos esperados Campos declarados Estado
+1 ST_NodeState 9 9 ☐
+2 ST_CouplingState 10 10 ☐
+3 ST_KuramotoBus 13 13 ☐
+4 ST_LogEntry 7 7 ☐
+5 ST_HMIData 50 50 ☐
+
+Comando:
+
+```bash
+grep -A 60 "TYPE ST_HMIData" ZypyZape_v0.14_Final/00_Types/ZypyZape_Interfaces.st | grep -c ":"
+# Debe devolver ~50 campos
+```
+
+V06 — Variables globales declaradas
+
+# Grupo Variables Estado
+1 Encoders bS12_M1_IO a bS6_A3_IO 10
+2 Omega rOmg_M1_IO a rOmg_A3_IO 5
+3 Viento rWindM1_IO a rWindA3_IO 5
+4 Par generador rTauGen_M1_IO a rTauGen_A3_IO 5
+5 Red fGrid_IO, rDfDt_IO, bPllOK_IO 3
+6 Corrientes anillo rI_A1u_IO a rI_A3w_IO 9
+7 Seguridad bEStopT_IO, etc. 10
+8 BESS rSOC_IO, rTcell_IO, bBessDisponible_IO 3
+9 P_gen rPgenM1_IO, rPgenM2_IO, rPpoi_IO 3
+10 IDS bIds01_IO a bFirmwareChange_IO 10
+11 Ciber zonas iZone0_IO a bConduitC4_IO 10
+12 Reset bResetCyber_IO a sTotpSecret_IO 9
+13 HMI bHmiAdjust_IO, stHMI_GL 2
+14 Nodo iThisNodeId_IO, stBusLocal_GL 2
+
+Comando:
+
+```bash
+grep -c "_IO :" ZypyZape_v0.14_Final/00_Types/ZypyZape_Interfaces.st
+# Debe devolver ~70
+```
+
+---
+
+4. VERIFICACIÓN DE FBs
+
+V07 — FBs declarados vs llamados
+
+# FB Declarado Llamado en PLC_PRG Estado
+1 FB_NodeReader ✅ 5 instancias ☐
+2 FB_CouplingDetector ✅ 1 ☐
+3 FB_SectorTimer ✅ 5 ☐
+4 FB_PhasorAnalyzer ✅ 1 ☐
+5 FB_EtherCATMaster ✅ 1 ☐
+6 FB_CommsWatchdog ✅ 1 ☐
+7 FB_ZypyCollective ✅ 7 (2 colectivos + 5 individuales) ☐
+8 FB_TauArbiter ✅ 1 ☐
+9 FB_ZypyDispatcher ✅ 1 ☐
+10 FB_ParRamp ✅ 5 ☐
+11 FB_FreqPhaseLock ✅ 5 ☐
+12 FB_WindCoherence ✅ 1 ☐
+13 FB_RingController ✅ 1 ☐
+14 FB_RingSafety ✅ 3 (en 3 submodos) ☐
+15 FB_HarmonicMonitor ✅ 1 ☐
+16 FB_SafetySupervisor ✅ 1 ☐
+17 FB_ChannelComparator ✅ 1 ☐
+18 FB_SafetyDiagnostic ✅ 1 ☐
+19 FB_CyberStateMonitor ✅ 1 ☐
+20 FB_CyberZoneManager ✅ 1 ☐
+21 FB_DiscrepancyLogger ✅ 1 ☐
+22 FB_ResetManager ✅ 1 ☐
+23 FB_FatigueDetector ✅ 5 ☐
+24 FB_LossEstimator ✅ 2 ☐
+25 FB_CompareZypy ✅ 2 ☐
+26 FB_ModeManager ✅ 1 ☐
+27 FB_G2Modes ✅ 1 ☐
+28 FB_AutonomousSupport ✅ 1 ☐
+29 FB_ResyncRamp ✅ 2 ☐
+30 FB_BessFFR ✅ 1 ☐
+31 FB_HMILogic ✅ 1 ☐
+32 FB_DiagnosticLogger ✅ 1 ☐
+33 FB_HMIAdapter ✅ 1 ☐
+34 FB_Encoder2Sensors ✅ (dentro de NodeReader) ☐
+
+Comando:
+
+```bash
+# Contar declaraciones de FB en PLC_PRG
+grep -c " : FB_" ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st
+# Debe devolver 43 instancias
+```
+
+V08 — Sin instancias reutilizadas
+
+# Verificación Criterio Estado
+1 fbZypy_M1 ≠ fbZypy_M2 Instancias separadas ☐
+2 fbZypy_A1 ≠ fbZypy_A2 ≠ fbZypy_A3 Instancias separadas ☐
+3 fbSector_M1 ≠ fbSector_M2 Instancias separadas ☐
+4 fbSector_A1 ≠ fbSector_A2 ≠ fbSector_A3 Instancias separadas ☐
+5 fbFreqLockM1 ≠ fbFreqLockM2 Instancias separadas ☐
+6 fbFreqLockA1 ≠ fbFreqLockA2 ≠ fbFreqLockA3 Instancias separadas ☐
+7 fbFatigueM1 ≠ fbFatigueM2 Instancias separadas ☐
+8 fbFatigueA1 ≠ fbFatigueA2 ≠ fbFatigueA3 Instancias separadas ☐
+9 fbRampM1 ≠ fbRampM2 Instancias separadas ☐
+10 fbRampA1 ≠ fbRampA2 ≠ fbRampA3 Instancias separadas ☐
+
+Comando:
+
+```bash
+grep -E "fbZypy_|fbSector_|fbFreqLock|fbFatigue|fbRamp" \
+  ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st | grep " : " | sort | uniq -d
+# No debe devolver nada (sin duplicados)
+```
+
+V09 — Outputs de FBs usados
+
+# FB Output Usado en Estado
+1 FB_SectorTimer rGain Zypy ☐
+2 FB_ZypyCollective rTauZypy Arbiter/Dispatcher ☐
+3 FB_BessFFR rPbatt rPbattCmd_Final ☐
+4 FB_HMILogic rEpsAdj, rKPhiAdj rEpsSector_Adj, rKPhi_Adj ☐
+5 FB_CouplingDetector rCoherence FreqLock enable ☐
+6 FB_FreqPhaseLock rDeltaTau rTauM1_Cmd ☐
+7 FB_ChannelComparator bTriggerEmergency Rate limit reset ☐
+8 FB_SafetySupervisor bSafetyOK fbMode ☐
+9 FB_G2Modes eSubMode CASE ☐
+10 FB_ResyncRamp rShareOut rShareCurrent ☐
+
+Comando:
+
+```bash
+# Verificar que cada output se usa
+grep -n "fbSector_M1.rGain" ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st
+grep -n "fbZypy_M1.rTauZypy" ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st
+# Debe haber al menos 1 uso por output
+```
+
+---
+
+5. VERIFICACIÓN DE CORRECCIONES (C1–C6)
+
+V10 — C1: Gains del sector invertidos
+
+# Verificación Criterio Estado
+1 CONSUME_1 (0-60°) → rGain = -1 Descenso = consumir ☐
+2 CONSUME_2 (60-180°) → rGain = -1 Descenso = consumir ☐
+3 INVERT_1 (180-240°) → rGain = +1 Ascenso = invertir ☐
+4 INVERT_2 (240-360°) → rGain = +1 Ascenso = invertir ☐
+
+Comando:
+
+```bash
+grep -A 30 "FUNCTION_BLOCK FB_SectorTimer" ZypyZape_v0.14_Final/01_Sensors/FB_SectorTimer.st | grep "rGain :="
+# Debe devolver: -1, -1, +1, +1 (en ese orden)
+```
+
+V11 — C2: rGainSector en Zypy
+
+# Verificación Criterio Estado
+1 FB_ZypyCollective tiene input rGainSector Declarado ☐
+2 rGainSector < -0.5 → rModulation = 1+ε Consume ☐
+3 rGainSector > 0.5 → rModulation = 1-ε Invert ☐
+4 rGainSector = 0 → rModulation = 1.0 Neutral ☐
+
+Comando:
+
+```bash
+grep -n "rGainSector" ZypyZape_v0.14_Final/03_Control/FB_ZypyCollective.st
+# Debe aparecer en VAR_INPUT y en la lógica
+```
+
+V12 — C3: BESS con sector
+
+# Verificación Criterio Estado
+1 FB_BessFFR tiene input rGainSector Declarado ☐
+2 rCmdSector = -rGainSector * P_max * 0.30 Descarga en consume ☐
+3 rCmdTotal = rCmdDroop + rCmdSector Suma ☐
+
+Comando:
+
+```bash
+grep -n "rCmdSector\|rGainSector" ZypyZape_v0.14_Final/08_Integration/FB_BessFFR.st
+```
+
+V13 — C4: FreqLock M1/M2 condicionado
+
+# Verificación Criterio Estado
+1 fbFreqLockM1 bEnable := (coupling <> LOCKED) AND (rCoherence > 0.5) Condicional ☐
+2 fbFreqLockM2 idem Condicional ☐
+3 fbFreqLockA1-A3 bEnable := (rCoherence > 0.5) Sin condición LOCKED ☐
+
+Comando:
+
+```bash
+grep -A 5 "fbFreqLockM1" ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st | grep bEnable
+grep -A 5 "fbFreqLockA1" ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st | grep bEnable
+```
+
+V14 — C5: Filtro EMA
+
+# Verificación Criterio Estado
+1 rPhiCommonFilt declarado En VAR ☐
+2 Filtro con PHI_FILTER_ALPHA 0.01 ☐
+3 rPhiCommonFilt usado en fbZypyFull No stCoupling.rPhiCommon ☐
+
+Comando:
+
+```bash
+grep -n "rPhiCommonFilt\|PHI_FILTER_ALPHA" ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st
+```
+
+V15 — C6: Sectores renombrados
+
+# Verificación Criterio Estado
+1 E_Sector4 tiene CONSUME_1/2, INVERT_1/2 Nuevos nombres ☐
+2 No existe EXTEND/HOLD_EXT/RETRACT/HOLD_MIN Eliminados ☐
+
+Comando:
+
+```bash
+grep -rn "EXTEND\|HOLD_EXT\|RETRACT\|HOLD_MIN" ZypyZape_v0.14_Final/
+# No debe devolver nada
+```
+
+---
+
+6. VERIFICACIÓN DE BUGS CORREGIDOS
+
+V16 — B1–B9 (v0.9)
+
+# Bug Verificación Estado
+1 B1 5 instancias fbZypy_M1/M2/A1/A2/A3 ☐
+2 B2 5 instancias fbSector_M1/M2/A1/A2/A3 ☐
+3 B3 aValidAll con staleness ☐
+4 B4 fbHarmonic fuera de CASE ☐
+5 B5 stBusLocal_GL rellenado ☐
+6 B6 eRingState inicializado ☐
+7 B7 fbWindCoh fuera de CASE ☐
+8 B8 rOmegaMax inicializado ☐
+9 B9 fbRingSafety en 3 submodos ☐
+
+Comandos:
+
+```bash
+# B1
+grep -c "fbZypy_M1\|fbZypy_M2\|fbZypy_A1\|fbZypy_A2\|fbZypy_A3" \
+  ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st
+# B4
+grep -B 2 -A 2 "fbHarmonic(" ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st
+# Debe estar fuera del CASE eSubMode
+```
+
+V17 — I7–I12 (v0.12)
+
+# Gap Verificación Estado
+1 I7 FB_FatigueDetector con cuerpo ☐
+2 I8 FB_LossEstimator con cuerpo ☐
+3 I9 FB_CompareZypy con cuerpo ☐
+4 I10 FB_BessFFR con cuerpo ☐
+5 I11 FB_HMILogic existe ☐
+6 I12 ST_HMIData con campos máx/mín ☐
+
+Comando:
+
+```bash
+wc -l ZypyZape_v0.14_Final/07_Diagnosis/FB_FatigueDetector.st
+# Debe ser > 80 líneas
+wc -l ZypyZape_v0.14_Final/07_Diagnosis/FB_LossEstimator.st
+# Debe ser > 40 líneas
+```
+
+---
+
+7. VERIFICACIÓN DE SEGURIDAD (1oo2D)
+
+V18 — Canal A vs Canal B
+
+# Verificación Criterio Estado
+1 fbMode (Canal A) FB_ModeManager ☐
+2 F_Eq_* (Canal B) 4 funciones ☐
+3 fbComparator compara ambos FB_ChannelComparator ☐
+4 bTriggerEmergency → G4 Lógica ☐
+5 bForceIsolate → G6 Lógica ☐
+
+Comando:
+
+```bash
+grep -n "F_Eq_SafeToOperate\|F_Eq_MustEmergencyStop\|F_Eq_MustIsolateCyber\|F_Eq_MustGoAutonomous" \
+  ZypyZape_v0.14_Final/05_Safety/ZypyZape_Equations.st
+# Debe devolver 4 funciones
+```
+
+V19 — 4 funciones de ecuaciones
+
+# Función Firma Estado
+1 F_Eq_SafeToOperate BOOL ☐
+2 F_Eq_MustEmergencyStop BOOL ☐
+3 F_Eq_MustIsolateCyber BOOL ☐
+4 F_Eq_MustGoAutonomous BOOL ☐
+
+Comando:
+
+```bash
+grep -c "^FUNCTION F_Eq_" ZypyZape_v0.14_Final/05_Safety/ZypyZape_Equations.st
+# Debe devolver 4
+```
+
+---
+
+8. VERIFICACIÓN DE CIBERSEGURIDAD
+
+V20 — Estados ciber
+
+# Estado Valor Verificado Estado
+1 NORMAL 0 ☐
+2 SUSPICIOUS 1 ☐
+3 UNDER_ATTACK 2 ☐
+4 ISOLATED 3 ☐
+
+V21 — Zonas IEC 62443
+
+# Zona Status input Conduits Estado
+1 Z0 Safety iZone0_IO C0 ☐
+2 Z1 Molino iZone1_IO C1 ☐
+3 Z2 Parque iZone2_IO C2 ☐
+4 Z3 Región iZone3_IO C3 ☐
+5 Z4 Nacional iZone4_IO C4 ☐
+
+Comando:
+
+```bash
+grep -n "eZone0Status\|bConduitC0_OK" ZypyZape_v0.14_Final/06_Cyber/FB_CyberZoneManager.st
+```
+
+V22 — Reglas IDS
+
+# Regla Input en PLC Estado
+1 IDS-01 bIds01_IO ☐
+2 IDS-02 bIds02_IO ☐
+3 IDS-03 bIds03_IO ☐
+4 IDS-04 bIds04_IO ☐
+5 IDS-05 bIds05_IO ☐
+6 IDS-06 bIds06_IO ☐
+7 IDS-07 bHmacFail_IO ☐
+8 IDS-08 bCertExpired_IO ☐
+9 IDS-09 bPortScan_IO ☐
+10 IDS-10 bFirmwareChange_IO ☐
+
+Comando:
+
+```bash
+grep -c "bIds0[1-6]_IO\|bHmacFail_IO\|bCertExpired_IO\|bPortScan_IO\|bFirmwareChange_IO" \
+  ZypyZape_v0.14_Final/09_Main/PLC_PRG_FINAL_v3.st
+# Debe devolver ~10
+```
+
+---
+
+9. VERIFICACIÓN DE UNIDADES Y RANGOS
+
+V23 — Unidades SI
+
+# Variable Unidad Rango esperado Estado
+1 rOmega rad/s 0–2.5 ☐
+2 rTheta rad 0–2π ☐
+3 rTau N·m 0–1.5e6 ☐
+4 rPgen W 0–3e6 ☐
+5 rPbatt W −5e5 a +5e5 ☐
+6 rSOC 0–1 0–1 ☐
+7 rTHD % 0–20 ☐
+8 rDamage 0–1 0–1 ☐
+9 fGrid Hz 49–51 ☐
+
+Comando:
+
+```bash
+# Buscar posibles errores de unidades
+grep -n "rOmega.*kW\|rTau.*kW\|rPgen.*kN" ZypyZape_v0.14_Final/
+# No debe devolver nada
+```
+
+V24 — Rangos de saturación
+
+# Verificación Criterio Estado
+1 rTauGenCmd limitado a 0..1.1·τ_rated LIMIT(0, ..., TAU_RATED_NM*1.1) ☐
+2 rPbatt limitado a ±P_BESS_MAX_W LIMIT(-Pmax, ..., Pmax) ☐
+3 rEpsSector limitado a 0..0.2 LIMIT(0, ..., 0.2) ☐
+4 rKPhi limitado a 0..0.1 LIMIT(0, ..., 0.1) ☐
+
+Comando:
+
+```bash
+grep -c "LIMIT(" ZypyZape_v0.14_Final/
+# Debe haber múltiples LIMIT en FBs de control
+```
+
+---
+
+10. VERIFICACIÓN DE MOCKS
+
+V25 — Mocks documentados
+
+# Mock Marcado Ubicación Estado
+1 HMAC SHA-256 rHmacKey := 1234.5678 FB_DiagnosticLogger ☐
+2 MFA TOTP sTotpCode_IO FB_ResetManager ☐
+3 PLC Safety bEStopT_IO Interfaces ☐
+4 Sensores SIL 3 rOmg_*_IO Interfaces ☐
+5 Firewall bConduitC*_IO Interfaces ☐
+6 BESS bBessDisponible_IO Interfaces ☐
+7 Certificados TLS bCertsOK_IO Interfaces ☐
+
+Comando:
+
+```bash
+grep -rn "EXTERNAL-DEP\|MOCK" ZypyZape_v0.14_Final/
+# Debe aparecer en comentarios de los 7 mocks
+```
+
+---
+
+11. CHECKLIST RESUMEN
+
+Resumen de verificaciones
+
+Grupo Verificaciones Criterio
+Estructura V01–V02 39 archivos, orden correcto
+Tipos V03–V04 20 tipos únicos, 8 constantes únicas
+Interfaces V05–V06 5 structs completos, ~70 globales
+FBs V07–V09 34 FBs, 43 instancias, sin duplicados
+Correcciones V10–V15 C1–C6 aplicadas
+Bugs V16–V17 B1–B9, I7–I12 corregidos
+Safety V18–V19 4 funciones de ecuaciones
+Ciber V20–V22 4 estados, 5 zonas, 10 IDS
+Unidades V23–V24 SI estricto, saturación
+Mocks V25 7 documentados
+
+Total: 25 verificaciones
+
+---
+
+12. VERIFICACIONES QUE NO SE PUEDEN HACER SIN CODESYS
+
+# Verificación Por qué no Se hará en
+1 Compilación sin errores Requiere compilador Fase CODESYS
+2 Sin warnings Requiere compilador Fase CODESYS
+3 SIZEOF(ST_HMIData) Requiere compilador Fase CODESYS
+4 Cross-reference completo Requiere IDE Fase CODESYS
+5 Tiempo de ejecución Requiere runtime Fase banco
+6 Uso de memoria Requiere runtime Fase banco
+7 Comportamiento temporal Requiere runtime Fase banco
+
+Estas 7 verificaciones se posponen a cuando haya CODESYS.
+
+---
+
+13. PLANTILLA DE REGISTRO
+
+```markdown
+# REGISTRO DE VERIFICACIÓN ESTÁTICA v0.14
+
+**Fecha:** YYYY-MM-DD
+**Verificador:** [nombre]
+**Duración:** XX horas
+
+## Estructura (V01–V02)
+- [ ] 39 archivos presentes
+- [ ] Orden de compilación correcto
+
+## Tipos (V03–V04)
+- [ ] 20 tipos únicos
+- [ ] 8 constantes únicas
+
+## Interfaces (V05–V06)
+- [ ] 5 structs completos
+- [ ] ~70 variables globales
+
+## FBs (V07–V09)
+- [ ] 34 FBs llamados
+- [ ] 43 instancias
+- [ ] 0 duplicados
+
+## Correcciones (V10–V15)
+- [ ] C1: gains del sector
+- [ ] C2: rGainSector en Zypy
+- [ ] C3: BESS con sector
+- [ ] C4: FreqLock condicionado
+- [ ] C5: filtro EMA
+- [ ] C6: sectores renombrados
+
+## Bugs (V16–V17)
+- [ ] B1–B9 corregidos
+- [ ] I7–I12 corregidos
+
+## Safety (V18–V19)
+- [ ] 4 funciones de ecuaciones
+- [ ] Comparador 1oo2D
+
+## Ciber (V20–V22)
+- [ ] 4 estados
+- [ ] 5 zonas
+- [ ] 10 IDS
+
+## Unidades (V23–V24)
+- [ ] Unidades SI
+- [ ] Saturaciones correctas
+
+## Mocks (V25)
+- [ ] 7 mocks documentados
+
+## RESULTADO: [PASS / FAIL]
+## OBSERVACIONES:
+## FIRMA:
+```
+
+---
+
+14. ACCIÓN SI FALLA UNA VERIFICACIÓN
+
+Verificación Acción
+V01 falta archivo Crear el archivo o corregir el nombre
+V03 tipo duplicado Eliminar el duplicado y dejar uno solo
+V07 FB no llamado Integrar en PLC_PRG o eliminar
+V08 instancia duplicada Crear instancia separada
+V10 gain mal Corregir FB_SectorTimer
+V11 falta rGainSector Añadir input y lógica en FB_ZypyCollective
+V13 FreqLock siempre activo Añadir condición bEnable
+V16 bug no corregido Aplicar la corrección
+V25 mock no documentado Añadir comentario EXTERNAL-DEP
+
+---
+
+15. RESUMEN
+
+Aspecto Valor
+Verificaciones totales 25
+Verificaciones ejecutables sin CODESYS 25/25
+Verificaciones pendientes de CODESYS 7
+Duración estimada 4–6 horas
+Criterio de paso 25/25
+Entregable Registro firmado
+
+Con este checklist, el código v0.14 se puede verificar completamente antes de instalar CODESYS. Si las 25 verificaciones pasan, el código está listo para compilar. Si alguna falla, se corrige antes de compilar.
+
+---
+
+🎯 Siguiente paso
+
+Las opciones son:
+
+Opción A — Ejecutar el checklist ahora (4–6 horas):
+
+· Revisar los 39 archivos
+· Ejecutar los 25 comandos
+· Generar el registro
+
+Opción B — Documentar el checklist y esperar:
+
+· Tener el documento listo
+· Ejecutar cuando se vaya a compilar
+
+Opción C — Cerrar v0.14:
+
+· El checklist está documentado
+· El código está estructurado
+· Esperar a CODESYS
+
+Recomiendo Opción B porque el checklist está documentado y se puede ejecutar en cualquier momento. No tiene sentido ejecutarlo ahora si no hay CODESYS para compilar después.
+
+¿Cerramos v0.14 con el checklist documentado?

@@ -1,0 +1,60 @@
+# 📘 CAPÍTULO 4 — Transiciones Anidadas y Acoplamiento entre Autómatas
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando nada funciona solo. Para cuando tu decisión de avanzar depende no solo de lo que ves, sino de que los que están contigo también estén listos.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Robin Milner** | 1934 | 2010 | 75 | Padre de la calculación de procesos comunicantes. Vio que los sistemas no operan aislados: lo que hacen depende de cómo se hablan entre sí. |
+
+---
+
+## 📐 Definición Matemática
+
+> Dados dos autómatas:
+> `A = (Qₐ, Σₐ, δₐ, q₀ₐ, Fₐ)`
+> `B = (Qb, Σb, δb, q₀b, Fb)`
+>
+> Una **transición anidada** de A depende del estado de B:
+> ```
+> δₐ(qₐ, s) = q'ₐ   SI  s ∈ Σₐ  ∧  B.estado = qb
+> δₐ(qₐ, s) = qₐ    EN OTRO CASO — se queda esperando
+> ```
+>
+> En palabras: **solo avanzas si has leído lo correcto Y tu compañero está en la etapa correcta.** Si falta cualquiera de las dos cosas, te quedas donde estabas. No hay error, hay espera.
+
+---
+
+## ✅ El Principio
+
+> **Nadie decide por todos. Nadie avanza solo.** Cada uno sigue su propio camino, pero en los puntos donde se encuentran se preguntan mutuamente: ¿estás listo? ¿Yo estoy listo? Vale, ahora sí avanzamos juntos. Si uno aún no ha llegado, el otro no se impacienta: espera. La sincronía no es impuesta desde arriba — surge cuando todos llegan a su momento. ✨
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que quedas con alguien para ir juntos a un sitio:
+- Llegas tú a la puerta → no te vas solo, esperas
+- Llega la otra persona → ahora sí, los dos avanzan juntos
+- Si la otra persona se retrasa → no hay problema, esperas tranquilamente
+- Nadie manda sobre el otro: simplemente, los dos tienen que estar listos para avanzar
+
+---
+
+## ⚠️ Lo que cambia respecto a capítulos anteriores
+
+| | Autómatas anteriores | Transiciones Anidadas |
+|---|---|---|
+| Decides según | Solo lo que lees tú | Lo que lees tú + estado de otro autómata |
+| ¿Puedes avanzar si el otro no está listo? | No aplica | ❌ No — esperas |
+| ¿Quién controla el ritmo? | Cada autómata solo | Acuerdo entre los dos |
+| ¿Se pierde información si llegas antes? | No aplica | ❌ No — el símbolo sigue ahí cuando llegue |
+
+---
+
+> **Robin Milner nos enseñó que los sistemas más interesantes no son los que funcionan solos, sino los que conversan entre sí. Y que la comunicación bien hecha no consiste en interrumpir, sino en saber esperar al otro cuando aún no ha llegado.** ✨
+
+¿Capítulo 5 cuando estés listo? 😊

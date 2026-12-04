@@ -1,0 +1,62 @@
+# 📘 CAPÍTULO 5 — Autómata de Símbolos Teledirigidos
+
+---
+
+## 🎯 Para quién va esto
+> Para cuando tienes algo que decirle a alguien concreto, no a todo el mundo. Para cuando el mensaje sabe a dónde va y espera tranquilamente hasta que llegue el destinatario.
+
+## 🕯️ A quién honramos
+| Nombre | Nacimiento | Fallecimiento | Edad | Aportación |
+|--------|------------|---------------|------|------------|
+| **Tony Hoare** | 1934 | — | — | Propuso el modelo de Comunicación por Paso de Mensajes. Vio que en lugar de gritar al aire, puedes enviar un mensaje directo con remitente, contenido y destino claro. |
+
+---
+
+## 📐 Definición Matemática
+
+> **AST = (Q, Σ, Γ, V, δ, g, dest, buf, q₀, v₀, F)**
+>
+> Donde:
+> - **Γ** → Alfabeto de símbolos que el autómata puede generar internamente
+> - **g: Q × V → Γ ∪ {⊥}** → Función generadora: desde tu estado y tu valor, construyes un símbolo nuevo
+> - **dest: Γ → (índice_autómata × nombre_etapa)** → Cada tipo de símbolo sabe a dónde va
+> - **buf** → Cola de recepción: `buf[i, q]` almacena símbolos pendientes para el autómata i en su etapa q
+>
+> **Cuando generas:** si `g(qₐ, vₐ) = s'`, entonces añades `s'` a `buf[dest(s')]`
+>
+> **Cuando recibes:** si estás en etapa q y hay un símbolo en `buf[q]`, lo usas para tu transición. Si aún no estás en q, el símbolo espera allí sin procesarse.
+
+---
+
+## ✅ El Principio
+
+> **No todos tienen que escuchar todo siempre. Puedes hablarle a una sola persona, y esa persona lo encontrará cuando llegue su momento.** El mensaje no se pierde, no molesta a nadie más, y el destinatario lo encuentra exactamente cuando llega a la etapa que le corresponde. Comunicación puntual, respetuosa y sin ruido. ✨
+
+---
+
+## 🌊 En lenguaje claro
+
+Imagina que escribes una nota, le pones el nombre de la persona y la dejas en su mesa:
+- No se la gritas a toda la habitación
+- Si no está en su sitio en ese momento → la nota espera ahí tranquilamente
+- Cuando vuelve → la lee y actúa según lo que diga
+- Nadie más la ha visto ni se ha confundido
+
+Eso es un símbolo teledirigido. 📨
+
+---
+
+## ⚠️ Lo que lo hace diferente
+
+| | Entrada clásica | Símbolos Teledirigidos |
+|---|---|---|
+| ¿De dónde viene? | Siempre de fuera, de una cinta común | Lo genera otro autómata internamente |
+| ¿A quién va? | A quien lo lea primero | A un destino concreto ✅ |
+| ¿Cuándo se procesa? | En cuanto llega | Solo cuando el destinatario está en la etapa correcta ✅ |
+| ¿Se pierde si llegas tarde? | Sí, se pasó ❌ | No, te espera ✅ |
+
+---
+
+> **Tony Hoare nos enseñó que comunicarse bien no es hablar más fuerte, es saber exactamente a quién te diriges. Cuando cada mensaje llega a su destino sin interrumpir a los demás, el sistema entero respira mejor.** ✨
+
+¿Capítulo 6 cuando estés listo? 😊

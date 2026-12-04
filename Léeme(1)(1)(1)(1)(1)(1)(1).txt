@@ -1,0 +1,52 @@
+📘 CAPÍTULO 6 — Autómata con Símbolos Permanentes
+
+🎯 Para quién va esto
+
+Para cuando hay cosas que no cambian. Verdades estables, reglas claras, referencias que puedes consultar una y otra vez sin miedo a que se agoten.
+
+🕯️ A quién honramos
+
+NombreNacimientoFallecimientoEdadAportaciónAlfred Tarski1901198381Estudió el concepto de verdad fija: hay proposiciones que no dependen del momento ni del observador. Están ahí, inalterables, disponibles para quien quiera consultarlas. 
+
+📐 Definición Matemática
+
+ASP = (Q, Σ, Π, δ, q₀, F)
+
+Donde:
+
+Q, Σ, q₀, F → Igual que en el AFD
+
+Π → Conjunto finito de símbolos permanentes, fijos desde el inicio
+
+δ: Q × Σ × Π → Q → La transición puede consultar cualquier símbolo de Π, pero no lo consume ni lo modifica
+
+Regla de oro:
+
+Leer s ∈ Σ → se consume, se avanza, ya no está ❌ Leer p ∈ Π → no cambia, no desaparece, puedes releerlo mil veces ✅ 
+
+✅ El Principio
+
+Algunas verdades no se gastan al usarlas. Puedes consultarlas hoy, mañana y siempre. No tienes que guardarlas en tu memoria porque el sistema las mantiene intactas para ti. Son tu brújula estable en medio del cambio. ✨
+
+🌊 En lenguaje claro
+
+Imagina que estás construyendo algo:
+
+Las herramientas que te van prestando las devuelves cuando terminas → se consumen, pasan de mano en mano
+
+Pero las reglas básicas: "qué es recto, qué pesa más, qué es seguro" → esas no cambian aunque las uses mil veces
+
+Las consultas cada vez que necesitas decidir algo
+
+Y ahí siguen, igual, intactas, la próxima vez que vuelvas a mirarlas
+
+Eso son los símbolos permanentes. 📖✨
+
+⚠️ Diferencia clave
+
+Símbolos de entrada ΣSímbolos Permanentes Π¿Se consumen al leer?✅ Sí — una vez, se van❌ No — siempre ahí¿Cambian de valor?Sí, cada paso distinto❌ Nunca¿De dónde vienen?Del exterior, paso a pasoEstán desde que empieza el sistema¿Cuántas veces puedes usarlos?Una solaIlimitadas 
+
+Alfred Tarski nos recordó que no todo es relativo. Hay cosas que son estables, que sirven de referencia sin importar el momento. Construir sobre lo firme permite atreverse a avanzar sin miedo a perder el norte. ✨
+
+¿Capítulo 7 cuando estés listo? 😊
+

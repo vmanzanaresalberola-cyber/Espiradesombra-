@@ -1,0 +1,1074 @@
+📖 Manual de Integración y Puesta en Marcha
+
+ZypyZape Retrofit v2.0 — CODESYS V3.5
+
+Audiencia: ingeniero de integración, técnico de puesta en marcha, auditor de seguridad.
+Duración estimada: 3–4 semanas para integración completa; 1 día para primera puesta en marcha en banco.
+
+---
+
+📚 Índice
+
+1. Requisitos previos
+2. Instalación del entorno
+3. Importación del proyecto
+4. Configuración del dispositivo PLC
+5. Configuración de tareas
+6. Conexión del PLC Safety
+7. Configuración de red EtherCAT
+8. Configuración de comunicaciones L1↔L2
+9. Configuración de ciberseguridad
+10. Compilación y verificación
+11. Puesta en marcha en banco
+12. Puesta en marcha en campo
+13. Resolución de problemas
+14. Anexos
+
+---
+
+1. Requisitos previos
+
+1.1 Hardware mínimo
+
+Componente Especificación mínima Recomendado
+PC de desarrollo i5, 8 GB RAM, 50 GB libres i7, 16 GB RAM, SSD 256 GB
+PLC de control CODESYS V3.5 SP17+, 2 GB RAM, 4 GB almacenamiento WAGO PFC200 G2, Beckhoff CX5140
+PLC Safety CODESYS Safety SIL 3 certificado WAGO PFC200 Safety, Beckhoff TwinSAFE
+Switch EtherCAT EtherCAT slaves compatibles Beckhoff EK1100 + EL terminals
+Switch TSN 802.1Qbv, 802.1AS Hirschmann RSP, Siemens SCALANCE XC-200
+Firewall industrial Inspección profunda, whitelist Moxa EDR-G9010, Hirschmann EAGLE40
+
+1.2 Software requerido
+
+Software Versión Propósito
+CODESYS Development System V3.5 SP17 Patch 3+ IDE de desarrollo
+CODESYS Safety SIL 3 V3.5 SP17+ PLC Safety
+CODESYS EtherCAT 4.x Comunicación determinista L0↔L1
+CODESYS OPC-UA Server 4.x Comunicación L1↔L2
+MATLAB/Simulink (opcional) R2020b+ Gemelo digital
+Git 2.40+ Control de versiones
+
+1.3 Licencias necesarias
+
+Licencia Coste orientativo Cuándo
+CODESYS Control (runtime) ~500 €/PLC Obligatoria
+CODESYS Safety SIL 3 ~3 000 €/PLC Obligatoria si SIL 3
+CODESYS EtherCAT Master ~300 €/PLC Obligatoria si EtherCAT
+CODESYS OPC-UA Server ~300 €/PLC Obligatoria si OPC-UA
+
+Nota: consultar con el fabricante del PLC; algunos incluyen runtime en el precio del hardware.
+
+---
+
+2. Instalación del entorno
+
+2.1 Instalación de CODESYS
+
+```
+1. Descargar CODESYS V3.5 SP17 Patch 3 desde https://www.codesys.com/download
+2. Ejecutar el instalador como administrador
+3. Seleccionar:
+   ☑ CODESYS Development System
+   ☑ CODESYS Control Win V3 (simulador)
+   ☑ CODESYS EtherCAT
+   ☑ CODESYS OPC-UA
+   ☑ CODESYS Safety SIL 3 (si licencia disponible)
+4. Reiniciar el PC
+5. Verificar: Help → About → versión SP17 Patch 3 o superior
+```
+
+2.2 Instalación del paquete del PLC
+
+Cada fabricante (WAGO, Beckhoff, Siemens) proporciona un Device Description Package que debe instalarse:
+
+```
+CODESYS → Tools → Package Manager → Install
+→ Seleccionar el .package del fabricante
+→ Reiniciar CODESYS
+```
+
+Sin este paso, el PLC no aparecerá en el árbol de dispositivos.
+
+2.3 Estructura de directorios recomendada
+
+```
+C:\ZypyZape\
+├── 01_Source\
+│   ├── 01_Params\
+│   ├── 02_Interfaces\
+│   ├── 03_FBs_Local\
+│   ├── 04_FBs_Swarm\
+│   ├── 05_FBs_Diag\
+│   ├── 06_Safety\
+│   ├── 07_Integration\
+│   ├── 08_SFC\
+│   └── 09_Tasks\
+├── 02_Project\
+│   └── ZypyZape_v2.project
+├── 03_Config\
+│   ├── ethercat_config.xml
+│   ├── opcua_config.xml
+│   └── firewall_rules.txt
+├── 04_Docs\
+│   ├── FMEA_HAZOP_v2.pdf
+│   ├── IEC62443_Analysis.pdf
+│   └── Test_Results.xlsx
+└── 05_Backups\
+```
+
+Regla: nunca editar los .st en el directorio 01_Source directamente en CODESYS. Copiar al proyecto, editar, exportar. Los .st son la fuente de verdad versionada en Git.
+
+---
+
+3. Importación del proyecto
+
+3.1 Crear el proyecto
+
+```
+CODESYS → File → New Project
+→ Standard project
+→ Device: [seleccionar PLC de control, ej. WAGO PFC200 G2]
+→ PLC_PRG in: ST
+→ Nombre: ZypyZape_v2.project
+→ Ubicación: C:\ZypyZape\02_Project\
+```
+
+3.2 Importar los tipos y constantes (ORDEN CRÍTICO)
+
+Compilar en este orden exacto. Si se altera, aparecerán errores de tipos indefinidos.
+
+```
+Paso 1: Application → Add Object → Textual POU → Name: ZypyZape_Params
+        → Pegar contenido de 01_Params/ZypyZape_Params.st
+        → Compilar (F11) → verificar 0 errores
+
+Paso 2: Application → Add Object → Textual POU → Name: ZypyZape_Interfaces
+        → Pegar contenido de 02_Interfaces/ZypyZape_Interfaces.st
+        → Compilar (F11) → verificar 0 errores
+```
+
+3.3 Importar los FBs
+
+Para cada archivo .st de los directorios 03–07:
+
+```
+Application → Add Object → POU
+→ Name: [nombre del FB, ej. FB_Encoder2Sensors]
+→ Type: Function Block
+→ Language: ST
+→ Pegar contenido
+→ Compilar (F11)
+```
+
+Orden de importación:
+
+Orden Directorio Archivos
+1 03_FBs_Local FB_Encoder2Sensors, FB_CyberStateMonitor, FB_CommMonitor, FB_ZypyControl, FB_InertiaEmul, FB_BessFFR, FB_AutonomousSupport, FB_ResyncRamp
+2 04_FBs_Swarm FB_SwarmAggregator, FB_TurbineGroupIndicator, FB_BatteryDispatcher, FB_KuramotoCoord
+3 05_FBs_Diag FB_FatigueDetector, FB_LossEstimator, FB_CompareZypy
+4 06_Safety ZypyZape_Equations (Functions), FB_ChannelComparator
+5 07_Integration FB_G2Modes, FB_TurbineRetrofit
+
+Verificación intermedia: después de cada directorio, compilar (F11). Si hay errores, no continuar hasta resolverlos.
+
+3.4 Importar los SFC
+
+```
+Application → Add Object → SFC POU → Name: SFC_Startup
+→ Pegar estructura de 08_SFC/SFC_Startup.st
+→ Repetir para SFC_Main
+→ Compilar (F11)
+```
+
+Atención: el SFC de CODESYS tiene sintaxis gráfica. Si el pegado no funciona, crear el esqueleto gráficamente (pasos, transiciones) y pegar las acciones en ST.
+
+3.5 Verificación post-importación
+
+```
+CODESYS → Build → Rebuild All (Ctrl+Shift+F11)
+→ Verificar: 0 errores, 0 warnings
+
+Application → Cross Reference List
+→ Verificar que todas las variables de ST_L0_to_L1 tienen al menos un escritor
+```
+
+Criterio de éxito: el proyecto compila sin errores y todas las variables del contrato de datos están asignadas.
+
+---
+
+4. Configuración del dispositivo PLC
+
+4.1 Parámetros del PLC de control
+
+```
+Device (doble clic)
+→ General:
+    - Name: PLC_Control_ZypyZape
+    - IP Address: 192.168.1.10
+    - Gateway: 192.168.1.1
+    - Subnet: 255.255.255.0
+
+→ PLC Settings:
+    - Application for I/O handling: Application
+    - Bus cycle task: L0_Turbine_Task
+    - Generate force variables: ☐ (deshabilitar en producción)
+
+→ Logging:
+    - Enable logging: ☑
+    - Log level: Warning
+    - Max log size: 10000 entries
+```
+
+4.2 Memoria y watchdog
+
+```
+Device → PLC Settings → Memory:
+    - Retain memory: 8192 bytes
+    - Persistent memory: 4096 bytes
+
+Device → PLC Settings → Watchdog:
+    - Watchdog time: 50 ms (5× el ciclo de L0)
+    - Action on watchdog: Reset (parada segura)
+```
+
+4.3 Sincronización de tiempo (crítico para timestamps)
+
+```
+Device → PLC Settings → NTP:
+    - Enable NTP: ☑
+    - NTP server 1: 192.168.1.20 (servidor PTP/NTP del parque)
+    - NTP server 2: 192.168.1.21 (backup)
+    - Sync interval: 10 s
+    - Time zone: UTC+1 (Europa/Madrid)
+
+Verificar: Device → PLC Shell → ntp status
+→ Debe mostrar "synchronized: yes" y "stratum: 3" o mejor
+```
+
+Por qué es crítico: el contrato ST_L0_to_L1.timestamp_ns se usa para detectar staleness. Sin sincronización, todos los nodos reportan "stale" permanentemente.
+
+---
+
+5. Configuración de tareas
+
+5.1 Crear las tareas
+
+```
+Application → Add Object → Task Configuration
+→ (se crea automáticamente)
+
+Dentro de Task Configuration → Add Object → Task
+→ Repetir para cada tarea de la tabla siguiente
+```
+
+5.2 Tabla de tareas completa
+
+Tarea Ciclo Prioridad Programa(s) Watchdog
+Cyber_Task 100 ms 2 PLC_PRG_Cyber 300 ms
+L0_Turbine_Task 10 ms 3 PLC_PRG_L0 50 ms
+L1_Section_Task 100 ms 4 PLC_PRG_L1 300 ms
+L2_Park_Task 1 s 5 PLC_PRG_L2 3 s
+SFC_Main_Task 10 ms 6 SFC_Main 50 ms
+Diagnostics_Task 100 ms 7 PLC_PRG_Diag 300 ms
+Comms_Task 100 ms 8 PLC_PRG_Comms 300 ms
+Idle_Task libre 31 (vacío) —
+
+Nota: la tarea Safety_Task no está en esta tabla porque corre en el PLC Safety separado (ver sección 6).
+
+5.3 Configuración detallada de cada tarea
+
+```
+Doble clic en Cyber_Task:
+    - Interval: t#100ms
+    - Priority: 2
+    - Watchdog: ☑ enabled, time: t#300ms
+    - POU calls: PLC_PRG_Cyber
+
+Doble clic en L0_Turbine_Task:
+    - Interval: t#10ms
+    - Priority: 3
+    - Watchdog: ☑ enabled, time: t#50ms
+    - POU calls: PLC_PRG_L0
+    - ☑ Bus cycle task: (para EtherCAT)
+```
+
+5.4 Ejemplo de PLC_PRG_L0
+
+```iecst
+PROGRAM PLC_PRG_L0
+VAR
+    fbTurbine : FB_TurbineRetrofit;
+END_VAR
+
+(* Mapeo de entradas físicas *)
+fbTurbine(
+    turbineId := 1,
+    sectionId := 1,
+    bSensor12 := bSensor12_IO,
+    bSensor6  := bSensor6_IO,
+    rOmega    := rOmega_IO,
+    rTheta    := rTheta_IO,
+    rFreqGrid := rFreqGrid_IO,
+    rDfDt     := rDfDt_IO,
+    rSOC      := rSOC_IO,
+    rTcell    := rTcell_IO,
+    rPgen     := rPgen_IO,
+    rPpoi     := rPpoi_IO,
+    rWind     := rWind_IO,
+    bBmsOK    := bBmsOK_IO,
+    bEStop    := bEStop_IO,
+    bPllOK    := bPllOK_IO,
+    tNowNs    := NOW_NS(),
+    tLastRxNs := tLastRxNs_GL,
+    bAnyRxEver:= bAnyRxEver_GL,
+    stFromL1  := stFromL1_GL,
+    bInG1     := bInG1_GL
+);
+
+(* Salidas físicas *)
+rTauGenCmd_IO := fbTurbine.rTauGenCmd;
+rPitchCmd_IO  := fbTurbine.rPitchCmd;
+rPbattCmd_IO  := fbTurbine.rPbattCmd;
+stToL1_GL     := fbTurbine.stToL1;
+```
+
+5.5 Verificación de tareas
+
+```
+CODESYS → Online → Login → Start
+→ Application → Task Configuration → [ver "Task Monitor"]
+
+Verificar:
+- L0_Turbine_Task:  ejecución < 5 ms (50 % del ciclo)
+- L1_Section_Task:  ejecución < 20 ms (20 % del ciclo)
+- Cyber_Task:       ejecución < 10 ms (10 % del ciclo)
+- Sin overruns (indicador "Overrun" en rojo = fallo)
+```
+
+Criterio de éxito: todos los ciclos por debajo del 70 % del tiempo de ciclo asignado.
+
+---
+
+6. Conexión del PLC Safety
+
+6.1 Configuración del PLC Safety (CODESYS Safety SIL 3)
+
+```
+Nuevo proyecto: ZypyZape_Safety.project
+→ Device: [PLC Safety del fabricante, ej. WAGO PFC200 Safety]
+→ Language: ST
+```
+
+6.2 Programas de seguridad mínimos
+
+El PLC Safety debe implementar obligatoriamente:
+
+```iecst
+PROGRAM Safety_Control
+VAR
+    (* Entradas *)
+    bEStop_Tower        : BOOL;   (* Botón torre *)
+    bEStop_Nacelle      : BOOL;   (* Botón góndola *)
+    bEStop_Hub          : BOOL;   (* Botón buje *)
+    bOverspeed_Centrif  : BOOL;   (* Interruptor centrífugo *)
+    rOmega_Sensor1      : REAL;
+    rOmega_Sensor2      : REAL;
+    rOmega_Sensor3      : REAL;
+    bBrakeSensor        : BOOL;
+    bPitchSensor        : BOOL;
+
+    (* Salidas *)
+    bSafetyRelay        : BOOL;   (* Corta alimentación a actuadores *)
+    bBrakeCmd_Safety    : BOOL;
+    bPitchFeatherCmd    : BOOL;
+    bAckToControl       : BOOL;   (* FSoE: confirmación al control *)
+END_VAR
+VAR
+    bEStop_Any          : BOOL;
+    bOverspeed2oo3      : BOOL;
+    rOmegaMax           : REAL;
+END_VAR
+
+(* E-Stop: OR de los 3 botones *)
+bEStop_Any := bEStop_Tower OR bEStop_Nacelle OR bEStop_Hub;
+
+(* Overspeed 2oo3: al menos 2 sensores confirman *)
+rOmegaMax := 1.25 * 1.5;   (* 1.875 rad/s *)
+bOverspeed2oo3 :=
+    (BOOL_TO_INT(rOmega_Sensor1 > rOmegaMax) +
+     BOOL_TO_INT(rOmega_Sensor2 > rOmegaMax) +
+     BOOL_TO_INT(rOmega_Sensor3 > rOmegaMax)) >= 2;
+
+(* Actuadores de seguridad *)
+bSafetyRelay := NOT bEStop_Any
+            AND NOT bOverspeed2oo3
+            AND NOT bOverspeed_Centrif
+            AND bBrakeSensor;
+
+bBrakeCmd_Safety := NOT bSafetyRelay;
+bPitchFeatherCmd := NOT bSafetyRelay;
+
+(* Confirmación al PLC de control *)
+bAckToControl := bSafetyRelay;
+```
+
+6.3 Comunicación FSoE (Fail-Safe over EtherCAT)
+
+```
+PLC_Control → Application → Add Device → EtherCAT Master
+→ Add Device → [PLC Safety como slave FSoE]
+→ Configurar:
+    - FSoE address: 0x1000
+    - Watchdog: 100 ms
+    - Connection: Safety_Control ← → PLC_PRG_L0
+```
+
+Regla de oro: el PLC Safety nunca recibe comandos del PLC de control. La comunicación es unidireccional (Safety → Control). El control solo recibe el bAckToControl, no envía nada al Safety.
+
+6.4 Verificación Safety
+
+```
+1. Simular bEStop_Tower = TRUE
+   → bSafetyRelay debe ir a FALSE en < 100 ms
+   → bBrakeCmd_Safety = TRUE
+   → bPitchFeatherCmd = TRUE
+
+2. Simular 2 sensores > 1.875 rad/s
+   → bOverspeed2oo3 = TRUE
+   → bSafetyRelay = FALSE
+
+3. Verificar que PLC_Control no puede forzar bSafetyRelay = TRUE
+   → Intentar escribir desde PLC_PRG_L0 → error de compilación (variable de solo lectura)
+```
+
+Criterio de éxito: el PLC Safety reacciona en < 100 ms y el PLC de control no puede anularlo.
+
+---
+
+7. Configuración de red EtherCAT
+
+7.1 Topología de red
+
+```
+PLC_Control (192.168.1.10)
+    │
+    ├── EtherCAT Port 1 (redundancia anillo)
+    │   ├── Slave 1: Encoder Sensor 12 (EL1008)
+    │   ├── Slave 2: Encoder Sensor 6 (EL1008)
+    │   ├── Slave 3: Sensor Omega (EL3202)
+    │   ├── Slave 4: Sensor Pitch (EL3202)
+    │   ├── Slave 5: Sensor BESS (EL3202)
+    │   ├── Slave 6: Safety FSoE (EL6900 + EL1904 + EL2904)
+    │   └── Slave 7: Actuadores (EL2008 + EL4008)
+    │
+    └── EtherCAT Port 2 (redundancia)
+        └── (vuelve al PLC)
+```
+
+7.2 Configuración de los slaves
+
+```
+EtherCAT_Master → Scan Devices
+→ Todos los slaves aparecen en el árbol
+→ Verificar que el orden físico coincide con el orden lógico
+```
+
+7.3 Mapeo de variables EtherCAT
+
+Para cada slave, mapear las variables físicas a las variables del programa:
+
+```
+Slave 1 (Encoder Sensor 12) → Inputs:
+    Bit 0 → bSensor12_IO
+
+Slave 2 (Encoder Sensor 6) → Inputs:
+    Bit 0 → bSensor6_IO
+
+Slave 3 (Sensor Omega) → Inputs:
+    Word 0 → rOmegaRaw_IO  (escalar: 0–10 V → 0–2.5 rad/s)
+
+Slave 7 (Actuadores) → Outputs:
+    Word 0 → rTauGenRaw_IO  (escalar: 0–10 V → 0–1.5e6 N·m)
+    Word 1 → rPitchRaw_IO   (escalar: 0–10 V → 0–90°)
+```
+
+7.4 Verificación EtherCAT
+
+```
+Online → Login → Start
+→ EtherCAT_Master → ver "Operational" en verde para todos los slaves
+
+Verificar:
+- Cycle time: 1 ms (o el configurado)
+- Jitter: < 1 µs (EtherCAT nativo)
+- Sin pérdidas: "Lost Frames" = 0
+```
+
+Criterio de éxito: todos los slaves en estado OP, sin errores, jitter < 1 µs.
+
+---
+
+8. Configuración de comunicaciones L1↔L2
+
+8.1 Servidor OPC-UA en el PLC de sección
+
+```
+PLC_Control → Application → Add Object → Symbol Configuration
+→ ☑ Enable OPC-UA server
+→ ☑ Enable symbolic access
+→ Seleccionar las variables de ST_L0_to_L1 que se publican
+```
+
+8.2 Configuración OPC-UA
+
+```
+Application → OPC-UA Server → Configuration:
+    - Endpoint URL: opc.tcp://192.168.1.10:4840
+    - Security Policy: Basic256Sha256
+    - Message Security Mode: SignAndEncrypt
+    - User Authentication: Certificate
+```
+
+8.3 Certificados TLS
+
+```
+Application → OPC-UA Server → Certificates:
+    → Import CA certificate: C:\ZypyZape\03_Config\ca.crt
+    → Import PLC certificate: C:\ZypyZape\03_Config\plc.crt
+    → Import PLC private key: C:\ZypyZape\03_Config\plc.key
+    → Verify: "Certificate valid until [fecha]"
+```
+
+Regla: los certificados deben rotarse cada 90 días (IEC 62443 SL-T 2). Configurar alerta automática a 30 días de expiración.
+
+8.4 Verificación OPC-UA
+
+```
+Herramienta externa: UaExpert (gratuita de Unified Automation)
+→ Conectar a opc.tcp://192.168.1.10:4840
+→ Verificar:
+    - Autenticación con certificado: OK
+    - Lectura de ST_L0_to_L1: OK
+    - Escritura de ST_L1_to_L0: OK
+    - Sin warnings de seguridad
+```
+
+---
+
+9. Configuración de ciberseguridad
+
+9.1 Segmentación VLAN
+
+```
+Switch gestionado (ej. Siemens SCALANCE XC-200):
+    VLAN 10: Z1_Molino (192.168.10.0/24)   ← PLC control, EtherCAT
+    VLAN 20: Z2_Parque (192.168.20.0/24)   ← PLC parque, SCADA
+    VLAN 30: Z3_Region (192.168.30.0/24)   ← Servidor regional
+    VLAN 40: Z4_Nacional (192.168.40.0/24) ← Centro nacional
+    VLAN 50: Z0_Safety (192.168.50.0/24)   ← PLC Safety (aislada)
+    VLAN 99: MGMT (192.168.99.0/24)        ← Gestión
+```
+
+9.2 Reglas de firewall (whitelist)
+
+```
+Firewall Z1↔Z2:
+    ALLOW TCP 4840 (OPC-UA/TLS)  from 192.168.10.0/24 to 192.168.20.0/24
+    ALLOW TCP 4840 (OPC-UA/TLS)  from 192.168.20.0/24 to 192.168.10.0/24
+    DENY ALL
+
+Firewall Z2↔Z3:
+    ALLOW TCP 4840 (OPC-UA/TLS)  from 192.168.20.0/24 to 192.168.30.0/24
+    ALLOW TCP 4840 (OPC-UA/TLS)  from 192.168.30.0/24 to 192.168.20.0/24
+    DENY ALL
+
+Firewall Z3↔Z4:
+    ALLOW TCP 8883 (MQTT/TLS)    from 192.168.30.0/24 to 192.168.40.0/24
+    ALLOW TCP 8883 (MQTT/TLS)    from 192.168.40.0/24 to 192.168.30.0/24
+    DENY ALL
+
+Firewall Z0 (Safety):
+    DENY ALL (no hay tráfico de red; solo FSoE por EtherCAT interno)
+```
+
+9.3 Reglas IDS/IPS
+
+Configurar en el IDS industrial (Nozomi, Claroty, Dragos):
+
+Regla Firma Acción
+IDS-01 EtherCAT turbine_id no en whitelist Drop + alerta
+IDS-02 share_factor fuera de [0.5, 1.5] Drop + alerta
+IDS-03 phi_consensus cambia > 0.5 rad en < 100 ms Drop + alerta
+IDS-04 1000 tramas/s desde un nodo L0 Rate limit + alerta
+IDS-05 OPC-UA desde IP no whitelisted Drop + alerta
+IDS-06 MQTT payload > 10 KB Drop + alerta
+IDS-07 Firma HMAC inválida Drop + alerta crítica
+IDS-08 Certificado expirado o revocado Drop + alerta
+IDS-09 Port scan detectado Block IP + alerta
+IDS-10 Cambio de firmware no autorizado Block + parada segura
+
+9.4 Verificación de ciberseguridad
+
+```
+1. Test de autenticación:
+   - Intentar conectar OPC-UA sin certificado → debe fallar
+   - Intentar conectar con certificado expirado → debe fallar
+   - Intentar conectar con certificado válido → debe funcionar
+
+2. Test de firewall:
+   - Ping desde Z1 a Z4 → debe fallar (deny by default)
+   - OPC-UA desde Z1 a Z2 → debe funcionar (whitelist)
+   - Puerto 22 (SSH) desde cualquier zona → debe fallar
+
+3. Test de IDS:
+   - Enviar trama con turbine_id=9999 → debe disparar IDS-01
+   - Enviar share_factor=2.0 → debe disparar IDS-02
+   - Verificar que FB_CyberStateMonitor transita a SUSPICIOUS
+```
+
+Criterio de éxito: todos los tests de penetración básicos pasan sin falsos negativos.
+
+---
+
+10. Compilación y verificación
+
+10.1 Compilación completa
+
+```
+CODESYS → Build → Clean All (Ctrl+Shift+F11)
+CODESYS → Build → Rebuild All
+→ Verificar: 0 errores, 0 warnings
+
+Application → Check → Check All
+→ Verificar: sin problemas de tipos ni variables sin usar
+```
+
+10.2 Checklist de verificación pre-descarga
+
+# Verificación Método Criterio
+1 Compilación sin errores Build 0 errores
+2 Compilación sin warnings Build 0 warnings
+3 Todos los FBs referenciados Cross Reference Sin "unused"
+4 SIZEOF(ST_L0_to_L1) Watch < 200 bytes
+5 Variables de seguridad en PLC Safety Cross Reference Ninguna en PLC control
+6 Certificados TLS válidos OPC-UA config "Valid until [fecha futura]"
+7 NTP sincronizado PLC Shell "synchronized: yes"
+8 Tareas con watchdog Task config Todos con watchdog
+9 Firewall configurado Firewall CLI Reglas activas
+10 Backup del proyecto File → Save As En 05_Backups/
+
+10.3 Generación de código (si usa Simulink)
+
+```
+MATLAB → Simulink → Code Generation:
+    - System target file: ert.tlc
+    - Generate code only: ☑
+    - Output directory: C:\ZypyZape\01_Source\generated\
+
+CODESYS → importar los .st generados como nuevos POUs
+```
+
+---
+
+11. Puesta en marcha en banco
+
+11.1 Preparación del banco
+
+```
+Hardware mínimo:
+- PLC_Control con el proyecto cargado
+- PLC_Safety con el proyecto cargado
+- Simulador de señales (potenciómetros para omega, pitch, SOC)
+- Simulador de red (opcional: grid simulator)
+- Osciloscopio para verificar señales
+- Multímetro para verificar 4-20 mA
+```
+
+11.2 Secuencia de arranque (primera vez)
+
+PASO 1 — Descarga del proyecto
+
+```
+Online → Login (Ctrl+F11)
+→ Confirmar descarga → Sí
+→ Online → Start (F5)
+```
+
+PASO 2 — Verificar estado inicial
+
+```
+Watch: 
+- eEstado_Current = G0
+- eCyberState_Global = NORMAL
+- eCommState_Global = NEVER (sin red)
+- fbEnc.bValid = FALSE (sin giro)
+- fbCyber.iHitCount = 0
+```
+
+PASO 3 — Simular entrada en G0
+
+```
+Forzar manualmente (Watch → Write):
+- bSensor12_IO = FALSE, bSensor6_IO = FALSE
+- rOmega_IO = 0
+- rViento_IO = 0
+- bEStop_IO = FALSE
+- bResetLocalCyber = TRUE, bAuditComplete = TRUE, bFirmwareOK = TRUE, bCertsOK = TRUE
+```
+
+PASO 4 — Simular arranque G0→G1
+
+```
+Forzar:
+- rViento_IO = 6.0 (entre cut-in y cut-out)
+- bBmsOK_IO = TRUE, bPllOK_IO = TRUE
+- bEncoderOK_Global = TRUE
+- bAuxOK_Global = TRUE
+
+Verificar:
+- SFC_Startup avanza: G1.1 → G1.2 → G1.3
+- t_en_G1_1 < 30 s
+```
+
+PASO 5 — Simular encoder
+
+```
+Generar pulsos manuales:
+- bSensor12_IO: toggle cada 2 s (velocidad simulada de 0.5 rad/s)
+- bSensor6_IO: toggle cada 2 s, desfasado 1 s
+
+Verificar:
+- fbEnc.iRev incrementa
+- fbEnc.rOmegaEst ≈ 0.5 rad/s
+- fbEnc.bValid = TRUE después de 2 pulsos
+```
+
+PASO 6 — Simular operación en G2
+
+```
+Dejar que SFC_Startup llegue a G2
+Verificar:
+- eEstado_Current = G2
+- fbG2Modes.eSubMode = M_ENJAMBRE (si comm=OK) o M_AUTONOMO (si comm≠OK)
+- rTauGenCmd entre 0 y 1.1×tau_rated
+```
+
+PASO 7 — Verificar ZypyZape
+
+```
+Watch:
+- fbZypy.eZypyState = CONSUME o INVERT (según eHalf)
+- fbZypy.rTauModulated ≠ fbZypy.rTauMPPT (modulación activa)
+- fbZypy.bActive = TRUE
+```
+
+PASO 8 — Simular perturbación de frecuencia
+
+```
+Forzar:
+- rFreqGrid_IO = 49.8 (caída de 0.2 Hz)
+- rDfDt_IO = -0.1
+
+Verificar:
+- fbInertia.rSupport > 0
+- rTauGenCmd > rTauBase (soporte activo)
+- fbBess.rPbatt > 0 (descarga)
+```
+
+PASO 9 — Simular ciberataque
+
+```
+Forzar:
+- bHmacFail = TRUE durante 3 ciclos
+- bIdsHit_01 = TRUE
+
+Verificar:
+- fbCyber.eCyberState transita NORMAL → SUSPICIOUS → UNDER_ATTACK
+- Si persiste 30 s: → ISOLATED
+- bIsolateNetCmd = TRUE
+- rTauGenCmd = 0 (parada)
+```
+
+PASO 10 — Verificar discrepancia 1oo2D
+
+```
+Forzar:
+- bCmdOperate_SFC = TRUE (desde SFC)
+- bSafeToOperate_Eq = FALSE (forzar rViento_IO = 30)
+
+Verificar:
+- fbChannelComparator.bDiscrepancy = TRUE
+- Si persiste 200 ms: bTriggerEmergency = TRUE
+- SFC → G4
+```
+
+11.3 Checklist de banco
+
+# Test Criterio Estado
+1 Arranque G0→G2 Sin discrepancias ☐
+2 Parada normal G2→G3 rOmega baja a 0, pitch a bandera ☐
+3 E-Stop G4 en < 100 ms ☐
+4 Overspeed G4 en < 100 ms ☐
+5 Encoder inválido Fallback MPPT ☐
+6 Pérdida comms M_AUTONOMO ☐
+7 Ataque cyber G6 en < 30 s ☐
+8 Discrepancia G4 en < 200 ms ☐
+9 Resync tras comms M_ENJAMBRE en < 10 s ☐
+10 Reset de G6 Requiere audit+firmware+certs ☐
+
+Criterio de éxito: los 10 tests pasan sin errores.
+
+---
+
+12. Puesta en marcha en campo
+
+12.1 Secuencia de despliegue
+
+FASE 1 — Preparación del sitio (día 1–2)
+
+```
+☐ Verificar que el PLC de control está instalado y accesible
+☐ Verificar que el PLC Safety está instalado
+☐ Verificar cableado de encoders (12, 6)
+☐ Verificar cableado de sensores (omega, pitch, SOC, temperatura)
+☐ Verificar cableado de actuadores (tau, pitch, BESS)
+☐ Verificar red Ethernet (EtherCAT, TSN, firewall)
+☐ Verificar UPS (autonomía ≥ 30 min)
+☐ Verificar puesta a tierra
+```
+
+FASE 2 — Configuración del PLC (día 3)
+
+```
+☐ Descargar proyecto al PLC de control
+☐ Descargar proyecto al PLC Safety
+☐ Configurar NTP (sincronizado)
+☐ Configurar certificados TLS
+☐ Configurar firewall (reglas whitelist)
+☐ Configurar IDS (reglas IDS-01..10)
+☐ Verificar conectividad por conduit (ping, OPC-UA)
+```
+
+FASE 3 — Verificación con turbina parada (día 4)
+
+```
+☐ Verificar que G0 es el estado inicial
+☐ Verificar que bEStop_Tower/Nacelle/Hub funcionan
+☐ Verificar que el freno aplica correctamente
+☐ Verificar que el pitch va a bandera
+☐ Verificar que el breaker está abierto
+```
+
+FASE 4 — Primer arranque real (día 5)
+
+```
+☐ Activar el arranque (bStartCmd)
+☐ Verificar G1.1 → G1.7 paso a paso
+☐ Verificar que el encoder reporta pulsos coherentes
+☐ Verificar sincronización con red (G1.6)
+☐ Verificar cierre de breaker (G1.7)
+☐ Verificar rampa de potencia
+☐ Verificar G2 alcanzado
+```
+
+FASE 5 — Verificación operativa (día 6–7)
+
+```
+☐ Verificar ZypyZape: fbZypy.bActive = TRUE
+☐ Verificar inercia: fbInertia.rSupport ≥ 0 durante perturbaciones
+☐ Verificar BESS: fbBess.rPbatt responde a frecuencia
+☐ Verificar fatiga: fbFatigue.rHealth > 0.9
+☐ Verificar pérdidas: fbLoss.rLossElecPct < 3 %
+☐ Verificar comparador: fbCompare.bZypyHelps = TRUE
+```
+
+FASE 6 — Pruebas de seguridad (día 8)
+
+```
+☐ E-Stop en operación → G4 en < 100 ms
+☐ Overspeed simulado → G4 en < 100 ms
+☐ Pérdida de PLL → M_SEGURO
+☐ Pérdida de comms → M_AUTONOMO
+☐ Ataque cyber simulado → G6
+```
+
+12.2 Registro de puesta en marcha
+
+Documentar para cada turbina:
+
+Campo Valor
+Turbina ID ______
+Sección ID ______
+Fecha de puesta en marcha ______
+Firmware versión ______
+Certificados válidos hasta ______
+Arranque OK ☐
+Parada OK ☐
+E-Stop OK ☐
+Comms OK ☐
+Cyber OK ☐
+Firma del técnico ______
+
+---
+
+13. Resolución de problemas
+
+13.1 Tabla de síntomas → causas → soluciones
+
+Síntoma Causa probable Solución
+Compilación: "Tipo E_Half no definido" ZypyZape_Params.st no importado antes Reimportar en orden: 01 → 02 → 03
+Compilación: "Variable aPhiNeighbor no asignada" Array no inicializado Añadir aPhiNeighbor : ARRAY[1..MAX_NEIGHBORS] OF REAL := [0.0, ...]
+Runtime: PLC no arranca Watchdog muy ajustado Aumentar watchdog o reducir ciclo
+Runtime: "Overrun" en L0_Turbine_Task Código demasiado lento Perfilar con Task Monitor; optimizar bucles FOR
+Encoder: bValid = FALSE Pulsos fuera de rango temporal Verificar cableado; ajustar umbrales de tBetweenPulses
+Encoder: iRev no incrementa Sensor 12 no conmuta Verificar sensor; probar con bForceAutotest = TRUE
+ZypyZape: bActive = FALSE bInhibited = TRUE Verificar abs(freqGrid - 50) < 0.10 y abs(dfDt) < 0.5
+Inercia: rSupport = 0 en evento PLL no detecta la caída Verificar PLL; ajustar filtro de rDfDt
+BESS: rPbatt = 0 con frecuencia baja SOC en límite Verificar SOC > SOC_MIN + 0.05
+Cyber: eCyberState ≠ NORMAL en reposo Falso positivo de IDS Ajustar umbrales de IDS; verificar logs
+Cyber: G6 no se resetea Falta audit/firmware/certs Verificar bAuditComplete = TRUE, bFirmwareOK = TRUE, bCertsOK = TRUE
+Comms: eCommState = NEVER tLastRxNs nunca actualizado Verificar que L1 publica; verificar timestamp NTP
+Comms: eCommState = STALE permanente NTP desincronizado Sincronizar NTP; verificar firewall UDP 123
+OPC-UA: conexión rechazada Certificado inválido Renovar certificado; verificar fecha del sistema
+EtherCAT: slave no pasa a OP Configuración incorrecta Verificar orden físico vs lógico; reiniciar master
+Safety: bSafetyRelay = FALSE en reposo Un canal de E-Stop abierto Verificar cableado de los 3 botones
+Safety: bOverspeed2oo3 = TRUE falso Un sensor mal calibrado Calibrar los 3 sensores; verificar con 2oo3 real
+Discrepancia persistente GRAFCET y ecuaciones no coinciden Revisar lógica; puede ser bug → reportar
+NTP: no sincroniza Firewall bloquea UDP 123 Abrir UDP 123 hacia el servidor NTP
+Watchdog: reset cada 5 min Tarea bloqueada Perfilar tareas; verificar que ninguna tarea bloquea
+
+13.2 Logs y diagnóstico
+
+Acceso a logs del PLC:
+
+```
+CODESYS → Online → Device → Log
+→ Exportar a CSV
+→ Analizar con Excel o Python
+```
+
+Logs mínimos a monitorizar:
+
+Log Frecuencia Retención
+Cambios de estado GRAFCET Cada transición 1 año
+Transiciones de ciberestado Cada cambio 1 año
+Fallos de autenticación Cada evento 1 año
+Discrepancias 1oo2D Cada evento 1 año
+Cambios de configuración Cada evento 1 año
+
+Regla: los logs deben ser firmados (HMAC) y exportados a SIEM en tiempo real. Sin esto, no hay auditoría válida.
+
+13.3 Contacto de soporte
+
+Nivel Contacto Tiempo de respuesta
+N1 (operador) Manual de operación Inmediato
+N2 (técnico) Este manual, sección 13 < 4 h
+N3 (ingeniero) Equipo de desarrollo < 24 h
+N4 (fabricante PLC) Soporte WAGO/Beckhoff < 48 h
+
+---
+
+14. Anexos
+
+Anexo A — Mapa de variables globales
+
+Variable Tipo Tarea Descripción
+eEstado_Current E_MacroState SFC_Main Estado actual del GRAFCET
+eCyberState_Global E_CyberState Cyber_Task Estado de ciberseguridad
+eCommState_Global E_CommState Cyber_Task Estado de comunicaciones
+bEStop_Global BOOL Safety_Task E-Stop consolidado
+bTriggerEmergency_Global BOOL Safety_Task Discrepancia 1oo2D
+stFromL1_GL ST_L1_to_L0 L1_Section Datos de L1 hacia L0
+stToL1_GL ST_L0_to_L1 L0_Turbine Datos de L0 hacia L1
+tLastRxNs_GL LINT Comms Timestamp de última recepción
+bAnyRxEver_GL BOOL Comms ¿Hubo alguna vez comunicación?
+rShareCurrent_GL REAL L1_Section Share actual (resync)
+
+Anexo B — Diagrama de estados GRAFCET
+
+```
+[Ver documento separado: GRAFCET_v2.0_Diagrama.pdf]
+```
+
+Anexo C — Matriz de trazabilidad
+
+[Referencia al dossier de certificación — pendiente de generar]
+
+Requisito FMEA HAZOP IEC 62443 Código Test
+E-Stop SS-03 N7 FR1/3/7 SFC_Main G4 OVERSPEED
+Overspeed SS-02 N2/N7 FR1/3/7 SFC_Main G4 OVERSPEED
+Ciberataque — N6 FR1–FR7 SFC_Main G6 CYBER_ATTACK
+Pérdida comms C-01 N6 FR5/7 FB_G2Modes COMMS_LOSS
+Fallo BESS B-01/B-05 N4 FR1/3/7 FB_BessFFR BESS_OVERCHARGE
+
+Anexo D — Checklist de certificación
+
+Antes de solicitar certificación, verificar:
+
+```
+☐ Manual de integración (este documento) completo
+☐ Código fuente con control de versiones (Git)
+☐ FMEA completo con SIL asignado
+☐ HAZOP completo con acciones correctivas
+☐ Análisis IEC 62443 con zonas/conduits/SL-T
+☐ Matriz de trazabilidad (requisito → código → test)
+☐ Resultados del gemelo digital (16 tests)
+☐ Resultados de puesta en marcha en banco
+☐ Resultados de puesta en marcha en campo
+☐ Certificados de PLC Safety (TÜV)
+☐ Certificados de ciberseguridad (si aplica)
+☐ Plan de mantenimiento y actualización
+☐ Plan de respuesta a incidentes
+☐ Formación del personal documentada
+```
+
+Anexo E — Contactos
+
+Rol Nombre Email Teléfono
+Project Manager ______ ______ ______
+Ingeniero de control ______ ______ ______
+Ingeniero de seguridad ______ ______ ______
+Ingeniero de red ______ ______ ______
+Auditor externo ______ ______ ______
+
+---
+
+📌 Resumen del manual
+
+Sección Contenido Tiempo estimado
+1–2 Requisitos e instalación 4 h
+3 Importación del proyecto 8 h
+4–5 Configuración PLC y tareas 4 h
+6 Conexión PLC Safety 8 h
+7–8 EtherCAT y OPC-UA 8 h
+9 Ciberseguridad 16 h
+10 Compilación y verificación 2 h
+11 Puesta en marcha en banco 16 h
+12 Puesta en marcha en campo 40 h
+13 Resolución de problemas según incidencia
+Total Integración completa ~3 semanas
+
+---
+
+⚠️ Advertencias finales
+
+1. Este manual asume que el PLC Safety ya está certificado. Si no lo está, el sistema completo no puede operar en producción.
+2. Los tests de banco son obligatorios antes de campo. Saltarse la sección 11 y pasar directamente a campo es negligencia profesional.
+3. Los certificados TLS deben rotarse cada 90 días. Configurar alerta automática; sin esto, la certificación IEC 62443 se pierde.
+4. Los logs deben ser firmados y exportados a SIEM en tiempo real. Sin esto, no hay auditoría válida ante un incidente.
+5. El código consolidado es control estándar, no safety. Las funciones SIL 3 (E-Stop, overspeed, freno) viven en el PLC Safety, no aquí.
+6. La puesta en marcha en campo requiere personal certificado. No es un trabajo para un técnico sin formación específica en aerogeneradores y PLC Safety.
+
+---
+
+🎯 Próximo paso
+
+Con el manual de integración completo, el proyecto está operativamente cerrado. El siguiente entregable lógico es el dossier de certificación consolidado, que reúne:
+
+· FMEA + HAZOP + STRIDE + IEC 62443
+· Matriz de trazabilidad completa
+· Resultados del gemelo digital
+· Resultados de puesta en marcha
+· Todos los manuales y procedimientos
+
+¿Generamos el dossier de certificación consolidado como entregable final del proyecto?
