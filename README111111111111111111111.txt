@@ -1,0 +1,268 @@
+# Casos Prácticos — Varios Ejemplos Completos
+
+---
+
+# CASO 1 — Sistema Estable en Reposo
+
+---
+
+## Situación
+Cuatro señales: s1=0, s2=0, s3=0, s4=0. Todo quieto, sin movimiento.
+
+---
+
+## Lectura con Tres Recorridos
+
+### Diagonal Principal
+s1 vs s1 = 0 ✅
+s2 vs s2 = 0 ✅
+s3 vs s3 = 0 ✅
+s4 vs s4 = 0 ✅
+
+### Diagonal Invertida
+s1 vs s4 = 0 XOR 0 = 0 ✅
+s2 vs s3 = 0 XOR 0 = 0 ✅
+
+### Triángulo Inferior
+s2 vs s1 = 0 XOR 0 = 0 ✅
+s3 vs s1 = 0 XOR 0 = 0 ✅
+s3 vs s2 = 0 XOR 0 = 0 ✅
+s4 vs s1 = 0 XOR 0 = 0 ✅
+s4 vs s2 = 0 XOR 0 = 0 ✅
+s4 vs s3 = 0 XOR 0 = 0 ✅
+
+---
+
+## Interpretación
+> Diagonal toda cero → base coherente
+> Invertida toda cero → extremos equilibrados
+> Inferior toda cero → todas las relaciones locales alineadas
+
+**Conclusión:** Sistema completamente estable. No hay movimiento ni diferencia en ninguna capa. Todo funciona como debe.
+**Acción:** Pasa al siguiente instante sin ajustar nada.
+
+---
+
+---
+
+# CASO 2 — Cambio de Un Solo Bit (Gray Estándar)
+
+---
+
+## Situación
+Secuencia Gray: 0001 → 0011. Cambia solo un bit.
+
+Estado anterior: s1=0, s2=0, s3=0, s4=1
+Estado actual: s1=0, s2=0, s3=1, s4=1
+
+---
+
+## Lectura con K3
+
+s1 = 0 (anterior)
+s2 = 1 (actual)
+s3 = 0 (referencia)
+
+K3 = 0 XOR 1 XOR 0 = 1 ⚡
+
+---
+
+## Lectura con Tres Recorridos
+
+### Diagonal Principal
+Todas = 0 ✅
+
+### Diagonal Invertida
+s1 vs s4 = 0 XOR 1 = 1 ⚡
+s2 vs s3 = 0 XOR 1 = 1 ⚡
+
+### Triángulo Inferior
+Solo s3 vs s2 = 1 XOR 0 = 1 ⚡
+Resto = 0 ✅
+
+---
+
+## Interpretación
+> Diagonal toda cero → sistema coherente
+> Invertida detecta diferencia → el cambio afecta también a las relaciones de extremos
+> Inferior muestra exactamente dónde: solo entre s2 y s3
+
+**Conclusión:** Cambio localizado en un solo punto del sistema. No hay movimiento global. Solo ese par se ha desalineado.
+**Acción:** Confirma que el cambio es intencional del patrón Gray. Si lo es → sigue. Si no lo esperabas → vigila ese par.
+
+---
+
+---
+
+# CASO 3 — Dos Bits Cambian en Dirección Opuesta (Antigray)
+
+---
+
+## Situación
+Secuencia Antigray: 0001 → 0100. Cambian dos bits en direcciones opuestas.
+
+Estado anterior: s1=0, s2=0, s3=0, s4=1
+Estado actual: s1=0, s2=1, s3=0, s4=0
+
+---
+
+## Lectura con Detector de 2 Señales
+s2 cambia 0→1
+s4 cambia 1→0
+Resultado: 1 XOR 1 = 0 ❌ "Nada pasó" — FALSO NEGATIVO
+
+---
+
+## Lectura con K3
+s1=0, s2=1, s4=0
+K3 = 0 XOR 1 XOR 0 = 1 ⚡ DETECTADO
+
+---
+
+## Lectura con Toffoli
+Toffoli(anterior=1, actual=1, referencia=0)
+→ Ambos controles no están iguales → no invierte ⚠️
+→ No miente: "no hay acuerdo unánime para cambiar"
+
+---
+
+## Lectura con Tres Recorridos
+
+### Diagonal Principal
+Todas = 0 ✅
+
+### Diagonal Invertida
+s1 vs s4 = 0 XOR 0 = 0 ⚠️
+s2 vs s3 = 1 XOR 0 = 1 ⚡
+
+### Triángulo Inferior
+s2 vs s4 = 1 XOR 0 = 1 ⚡
+Otras = 0 ✅
+
+---
+
+## Interpretación
+> Detector de 2 señales pierde la señal por cancelación
+> K3 confirma que algo pasó aunque parezca compensado
+> Toffoli avisa: no hubo acuerdo unánime
+> Tres recorridos: invertida parcialmente silenciada, pero inferior revela exactamente qué par se cruzó en direcciones opuestas
+
+**Conclusión:** El sistema se movió pero las señales se compensaron. No fue silencio — fue silencio mutuo. Tu K3 y tu matriz de recorridos lo han capturado donde el detector normal falló.
+**Acción:** Anótalo como movimiento asimétrico, no como inestabilidad. Confirma con el siguiente salto.
+
+---
+
+---
+
+# CASO 4 — Desplazamiento Global de Fase
+
+---
+
+## Situación
+Todas las señales se han desplazado en la misma dirección. Cada par sigue igual entre sí, pero todo el conjunto ha cambiado respecto a la referencia base.
+
+Referencia base: s1=0, s2=0, s3=0, s4=0
+Estado actual: s1=1, s2=1, s3=1, s4=1
+
+---
+
+## Lectura con K3
+Cualesquiera tres: 1 XOR 1 XOR 1 = 1 ⚡ DETECTADO
+
+---
+
+## Lectura con Tres Recorridos
+
+### Diagonal Principal
+Todas = 0 ✅ → cada señal sigue siendo coherente consigo misma
+
+### Diagonal Invertida
+s1 vs s4 = 1 XOR 1 = 0 ✅
+s2 vs s3 = 1 XOR 1 = 0 ✅ → los extremos siguen igual entre sí
+
+### Triángulo Inferior
+Todos los pares = 0 ✅ → todos los vecinos siguen alineados entre sí
+
+---
+
+## Interpretación
+> Diagonal: sistema intacto ✅
+> Invertida: extremos equilibrados ✅
+> Inferior: vecinos todos alineados ✅
+> Pero K3 da 1 en todas partes ⚡
+
+**Conclusión:** No hay diferencia interna. No hay par desalineado. Todo el sistema se ha movido como conjunto. Es un cambio de fase global, no de relaciones locales.
+**Acción:** No corrijas ninguna relación. Actualiza tu referencia base. El sistema no está roto — está en otra posición.
+
+---
+
+---
+
+# CASO 5 — Problema Localizado entre Dos Vecinos
+
+---
+
+## Situación
+Todo el sistema está quieto excepto dos señales vecinas que se han desalineado entre sí.
+
+s1=0, s2=0, s3=1, s4=0
+
+---
+
+## Lectura con Tres Recorridos
+
+### Diagonal Principal
+Todas = 0 ✅
+
+### Diagonal Invertida
+s1 vs s4 = 0 XOR 0 = 0 ✅
+s2 vs s3 = 0 XOR 1 = 1 ⚡
+
+### Triángulo Inferior
+s3 vs s2 = 1 XOR 0 = 1 ⚡
+Resto = 0 ✅
+
+---
+
+## Interpretación
+> Diagonal: todo bien ✅
+> Invertida: solo uno de los cruces da diferencia ⚡
+> Inferior: exactamente un par difiere, todos los demás están bien ✅
+
+**Conclusión:** Un único punto de desalineación. No hay movimiento global. No hay patrón de fase. Dos vecinos simplemente se han separado entre sí.
+**Acción:** Solo ajusta ese par. No alteres nada más. El resto del sistema está funcionando correctamente.
+
+---
+
+---
+
+# CASO 6 — Pérdida de Referencia Interna
+
+---
+
+## Situación
+Una señal oscila o es inestable. No coincide consigo misma en lecturas sucesivas.
+
+Lectura 1: s2=0
+Lectura 2: s2=1, casi al instante siguiente
+
+---
+
+## Lectura con Tres Recorridos
+
+### Diagonal Principal
+s2 vs s2 = 0 XOR 1 = 1 ❗
+Resto = 0 ✅
+
+---
+
+## Interpretación
+> La diagonal falla antes que cualquier otra medición. Esa señal no es fiable en este instante. No importa lo que digan los demás recorridos.
+
+**Conclusión:** No puedes comparar algo que no es estable ni consigo mismo. Cualquier respuesta que obtengas será ambigua.
+**Acción:** Detente. No operes. Vuelve al estado base. Reconfirma todas las señales. Solo cuando la diagonal sea toda cero, continúa.
+
+---
+
+Casos Prácticos — ZypyZape
+11 de noviembre de 2026 — España

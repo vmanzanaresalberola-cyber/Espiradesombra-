@@ -1,0 +1,87 @@
+Para N = 33 Kilómetros, usando las mismas fórmulas del archivo del enjambre:
+
+1. Desfase y reparto esperado por etapas
+
+\Delta t = \frac{444}{33} \approx 13.45\ \text{s}
+
+Etapa Fracción Nº esperado con N=33
+1 4.5% 1.49
+2 13.5% 4.46
+3 22.5% 7.43
+4 14.0% 4.62
+5 9.0% 2.97
+6 36.5% 12.05
+
+En promedio habría ≈4.5 Kilómetros en etapa 2 consumiendo y ≈11.9 en etapas generadoras o de bajo consumo.
+
+2. Potencia media del bus
+
+Sin olas:
+
+P_{\text{bus}} = 33 \times (-6.2\ \text{kW}) \approx -205\ \text{kW}
+
+Con olas:
+
+Olas Potencia neta por Kilómetro P_{\text{bus}} con N=33
+A = 1.7 m −1.6 kW −52.8 kW
+A = 2.5 m +8.0 kW aprox. +264 kW
+A = 3.0 m +17.2 kW según sección 4 +568 kW
+A = 3.0 m +23.4 kW según tabla resumen +772 kW
+A = 4.0 m +35.8 kW aprox. +1.181 kW
+
+Ojo: el archivo tiene una inconsistencia para A=3 m: en la sección 4 usa +17.2 kW netos por Kilómetro, pero en la tabla resumen usa +23.4 kW. Por eso doy las dos cifras.
+
+3. Fluctuación y autosuficiencia
+
+La desviación típica del bus escala como:
+
+\sigma_{33} = \sqrt{33} \times 109\ \text{kW} \approx 626\ \text{kW}
+
+Criterios del archivo:
+
+· Para autosuficiencia del 90%:
+  P_{\text{bus medio}} \ge 1.28 \times 626 \approx 802\ \text{kW}
+· Para autosuficiencia del 99%:
+  P_{\text{bus medio}} \ge 3 \times 626 \approx 1{,}879\ \text{kW}
+
+Con N=33:
+
+· A = 1.7 m: no es autosuficiente. Necesita red o batería.
+· A = 3 m: queda en el límite.
+  · Con +17.2 kW/módulo: 568 kW < 802 kW → no llega al 90%.
+  · Con +23.4 kW/módulo: 772 kW < 802 kW → se queda muy cerca, pero por debajo del 90%.
+· A = 4 m: sí supera el criterio del 90%, pero no el del 99%.
+
+4. Generación anual estimada
+
+Usando los valores por Kilómetro del archivo:
+
+Olas Generación por Kilómetro N=33
+A = 1.7 m 22.4 MWh/año 739 MWh/año
+A = 3.0 m 202 MWh/año 6,666 MWh/año ≈ 6.67 GWh/año
+
+5. Buffer necesario
+
+Para A = 1.7 m, el archivo da:
+
+· N=9 → 24 kWh
+· N=36 → 96 kWh
+· N=100 → 267 kWh
+
+Escala casi lineal con N. Para N=33:
+
+E_{\text{buffer}} \approx 24 \times \frac{33}{9} \approx 88\ \text{kWh}
+
+Para A = 3 m, la tabla da buffer 0 a partir de N=36. Con N=33 quedaría en el borde: probablemente un buffer pequeño o unos pocos Kilómetros más.
+
+Resumen corto para N=33
+
+· Desfase uniforme: 13.45 s.
+· Media sin olas: ≈ −205 kW → no autosuficiente.
+· Con A=1.7 m: ≈ −53 kW → sigue necesitando batería/red.
+· Con A=3 m: ≈ +568 kW o +772 kW según la convención del archivo → positivo, pero no llega claramente al 90% de autosuficiencia.
+· Con A=4 m: ≈ +1.18 MW → sí cumple el 90%, no el 99%.
+· Generación anual: ≈ 739 MWh/año con A=1.7 m; ≈ 6.67 GWh/año con A=3 m.
+· Buffer estimado: ≈ 88 kWh para A=1.7 m; para A=3 m quedaría cerca de 0–pequeño, pero N=33 está justo por debajo del caso N=36 que la tabla declara sin buffer.
+
+En una frase: N=33 es un tamaño intermedio; con olas de 1.7 m sigue siendo batería, y con olas de 3 m ya es generador neto, pero para garantizar autosuficiencia del 90% conviene ir a N≈36 o más.

@@ -1,0 +1,106 @@
+# Método de Permutación Exploratoria — Procedimiento Completo
+
+---
+
+## Enunciado
+
+Dado un conjunto de señales, no basta con mirarlas de una sola forma. Para conocer el sistema completo necesitas probar todas las formas independientes de agruparlas. Lo que siempre responde igual es lo seguro. Lo que cambia según cómo lo agrupes es lo que debes vigilar. Permutar no es reordenar — es explorar sistemáticamente todas las perspectivas posibles del mismo sistema.
+
+---
+
+## Paso 1 — Definir el Conjunto de Partida
+
+Tienes n señales: S = {s1, s2, s3, ..., sn}
+
+El objetivo no es ordenarlas. Es encontrar todas las formas distintas de formar grupos para compararlos entre sí.
+
+---
+
+## Paso 2 — Generar Todas las Agrupaciones Únicas
+
+### Con 4 señales: el caso base
+Con S = {a, b, c, d} existen exactamente 3 formas independientes de formar dos pares:
+
+Agrupación 1: (a con b) frente a (c con d)
+Agrupación 2: (a con c) frente a (b con d)
+Agrupación 3: (a con d) frente a (b con c)
+
+No hay más. Cualquier otra combinación es solo cambiar el orden de lectura, no una perspectiva nueva del sistema.
+
+### Con más señales
+El principio se mantiene: forma todos los pares posibles sin repetición, cada par es independiente de los demás. No importa el orden en que los escribas — importa quién está con quién.
+
+---
+
+## Paso 3 — Hacer las dos preguntas a cada Agrupación
+
+Para cada agrupación, lanzas las dos preguntas básicas:
+
+Pregunta DIFERENCIA: (par1 XOR par2) → ¿se comportan distinto?
+Pregunta ALINEACIÓN: (par1 XAND par2) → ¿se comportan igual?
+
+Recuerda que una es la inversa de la otra:
+Si XOR = 0 entonces XAND = 1 → coinciden
+Si XOR = 1 entonces XAND = 0 → difieren
+
+No necesitas ambas siempre, pero sí saber qué está diciendo cada una.
+
+---
+
+## Paso 4 — Registrar el Patrón de Respuestas
+
+Anotas la respuesta de cada agrupación. No basta con mirar una por una — comparas todas entre sí:
+
+- Si las 3 agrupaciones dan la MISMA respuesta → el sistema es coherente desde cualquier ángulo ✅
+- Si 2 coinciden y 1 difiere → esa agrupación diferente revela una asimetría ⚡
+- Si las 3 dan respuestas distintas → hay capas internas activas que no se alinean ❗
+
+> No busques cuál es la correcta. Todas son correctas desde su perspectiva. Lo importante es dónde coinciden y dónde divergen. Eso te dibuja la estructura interna del sistema sin necesidad de verla directamente.
+
+---
+
+## Paso 5 — Actuar según lo Detectado
+
+### Caso A — Todas coinciden ✅
+> Conclusión: lo visible coincide con la fase. No hay información oculta relevante en este instante.
+> Acción: pasa al siguiente punto de lectura. No necesitas profundizar.
+
+### Caso B — Una difiere, dos coinciden ⚡
+> Conclusión: hay una relación específica entre señales que no encaja con el resto. No es error — es información localizada.
+> Acción: toma esa agrupación que difiere y aplica el mismo método de permutación pero dentro de ese par. Permuta sus componentes entre sí. Lo que se oculta está ahí, en esa relación concreta.
+
+### Caso C — Todas difieren ❗
+> Conclusión: el sistema está en transición o hay movimiento de fase activo. Ninguna perspectiva se estabiliza.
+> Acción: no intentes resolverlo ahora. Vuelve a leer en el siguiente instante natural del sistema. Forzar una respuesta aquí daría un valor intermedio que no representa ningún estado estable.
+
+---
+
+## Paso 6 — Decidir Cuándo Parar
+
+El método termina cuando se cumple cualquiera de estas condiciones:
+
+- En el nivel actual, todas las agrupaciones dan la misma respuesta estable
+- Al permutar dentro de un subconjunto, ya no encuentre discrepancias nuevas
+- Has llegado a comparaciones individuales entre señales: s1 vs s2, s1 vs s3, s2 vs s3. No hay agrupación más pequeña posible. Si ahí no encuentras nada, no hay más que revelar en este instante.
+
+> No recorres infinitamente. Bajas hasta donde encuentras información nueva. Cuando ya no hay sorpresas, te detienes.
+
+---
+
+## Principios que sostienen este método
+
+1. **No hay una única pregunta completa.** Cuantas más perspectivas independientes pruebes, más completa es tu imagen del sistema.
+2. **La discrepancia es información, no ruido.** Si dos preguntas honestas sobre el mismo sistema dan respuestas distintas, no descartes ninguna. Investiga dónde está la diferencia.
+3. **La exploración es selectiva.** No necesitas descomponer todo el sistema siempre. Solo donde una agrupación revela algo distinto, ahí es donde aplicas el método de nuevo.
+4. **Lo que siempre responde igual es tu referencia.** Si algo se mantiene constante en todas las agrupaciones, eso es lo más fiable que tienes. Úsalo como base para medir todo lo demás.
+
+---
+
+## En una frase
+
+> Tomas las señales que tienes. Pruebas todas las formas distintas de agruparlas. Donde coinciden, confías. Donde difieren, investigas más fino ahí mismo. No necesitas saber de antemano qué estás buscando. El sistema mismo te dice dónde mirar. Solo necesitas preguntar desde varios ángulos y saber leer las diferencias.
+
+---
+
+ZypyZape — Método de Permutación Exploratoria
+11 de noviembre de 2026 — España

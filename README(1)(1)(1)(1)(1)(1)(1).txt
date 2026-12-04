@@ -1,0 +1,47 @@
+# Principio 7 — Compañerismo Energético (ZypyZape)
+
+---
+
+## Enunciado
+
+Cuando múltiples osciladores están acoplados, el exceso de energía en uno puede transferirse directamente a otro que lo necesita, sin pasar por almacenamiento central. El equilibrio local entre vecinos sostiene el sistema completo. La energía no se almacena centralmente — se pasa al compañero que lo necesita en ese instante.
+
+---
+
+## Explicación
+
+Imagina varios molinos girando juntos. Si uno va más rápido de lo que debería, no guardas esa energía en una batería externa. Se la pasas al que va más lento. Cada molino solo necesita saber cómo van sus vecinos más cercanos. Si el de al lado va lento, le cedes un poco de impulso. Si tú vas lento, el vecino te ayuda. Ninguno es la fuente, ninguno es el depósito. Todos somos puente entre quien tiene y quien necesita.
+
+El sistema entero se mantiene estable porque se cuida entre sí. No hay un jefe que mande — hay compañeros que se pasan el impulso.
+
+---
+
+## Ejemplo Concreto
+
+Cinco molinos girando juntos:
+
+Molino A va adelantado → tiene energía de sobra
+Molino C va retrasado → necesita impulso
+En lugar de acumular esa energía en un sitio central, A se la pasa directamente a su vecino, y así va saltando de uno a otro hasta llegar donde hace falta. El equilibrio se construye vecino a vecino, no desde arriba.
+
+Cuando todos están sincronizados, la energía que uno cede es justo lo que otro recibe, y el sistema completo se mantiene sin necesidad de añadir ni retirar nada desde fuera.
+
+---
+
+## Por Qué Importa
+
+1. No necesitas batería central para estabilidad. Solo necesitas vecinos dispuestos a compartir.
+2. Si falla uno, el resto se ajusta. No hay punto único de fallo porque la ayuda viene de todos lados.
+3. Menos infraestructura, más colaboración. El equilibrio no es algo que pones encima del sistema — es algo que el sistema hace entre sus partes.
+4. Funciona con el patrón natural, no contra él. Cada molino sigue su ritmo y solo ajusta lo necesario para no alejarse del grupo.
+
+---
+
+## Consecuencia Principal
+
+La estabilidad de un sistema no depende de cuánta energía guarda, sino de lo bien que sus partes se la pasan entre sí. Almacenar es detener el movimiento. Compartir es mantenerlo vivo.
+
+---
+
+ZypyZape — Principio 7: Compañerismo Energético
+11 de noviembre de 2026 — España

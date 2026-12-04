@@ -1,0 +1,102 @@
+# Pregunta y Detección — Definición Formal
+
+---
+
+## Enunciado
+
+Una pregunta no es simplemente mirar. Es elegir deliberadamente qué comparar con qué. Dos sistemas idénticos pueden responder de forma distinta si les haces preguntas distintas. Una detección ocurre cuando la respuesta a una pregunta no coincide con lo esperado — o cuando distintas preguntas sobre el mismo conjunto revelan respuestas diferentes.
+
+---
+
+## Definición: Qué es una Pregunta
+
+Una pregunta Q se compone de tres elementos:
+
+- El conjunto de señales que vas a usar: S = {a, b, c, ...}
+- La agrupación concreta: qué comparas con qué
+- El operador de relación: XOR (¿son distintos?) o XAND (¿siguen iguales?)
+
+Escrito de forma sencilla:
+
+Q = (Agrupación, Operador)
+
+Ejemplos:
+Q1 = ((a, b), XOR) → ¿son distintos a y b?
+Q2 = ((a, b), XAND) → ¿siguen iguales a y b?
+Q3 = ((a XOR b), (c XOR d), XAND) → ¿la diferencia entre a y b es igual a la diferencia entre c y d?
+
+Cada combinación distinta = una pregunta diferente al mismo sistema.
+
+---
+
+## Definición: Respuesta
+
+Cada pregunta devuelve exactamente una respuesta binaria:
+
+0 = No, no se cumple lo preguntado
+1 = Sí, se cumple lo preguntado
+
+No hay matices. No hay incertidumbre. La respuesta es clara. Lo que requiere interpretación es qué significa esa respuesta en el contexto de esa pregunta concreta.
+
+---
+
+## Definición: Detección
+
+Hay detección cuando ocurre cualquiera de estas tres situaciones:
+
+**Situación 1 — Respuesta inesperada**
+Sabes qué respuesta deberías obtener si todo está estable. Si obtienes lo contrario → has detectado algo.
+
+Respuesta esperada = 0 → obtienes 1 → DETECCIÓN ⚡
+Respuesta esperada = 1 → obtienes 0 → DETECCIÓN ⚡
+
+**Situación 2 — Inconsistencia entre preguntas**
+Haces dos preguntas diferentes sobre el mismo sistema. Ambas deberían coincidir si todo es estable. Si no coinciden:
+
+Q1 = 0 y Q2 = 1 → DETECCIÓN ⚡
+Q1 = 1 y Q2 = 0 → DETECCIÓN ⚡
+
+> No necesitas saber cuál de las dos es "la verdadera". Saber que discrepan ya es información suficiente: algo ha cambiado o hay una capa interna que no se alinea con lo visible.
+
+**Situación 3 — Cambio entre lecturas (Antigray)**
+Haces la misma pregunta en dos instantes distintos: antes del salto y después.
+
+Respuesta antes = R_antiguo
+Respuesta después = R_nuevo
+
+Si R_antiguo ≠ R_nuevo → el salto produjo un cambio detectable → DETECCIÓN ⚡
+
+Si R_antiguo = R_nuevo → el salto aterrizó en un estado equivalente según esa pregunta → NO DETECTADO, pero no significa que nada pasó — significa que esta pregunta concreta no lo capturó. Prueba otra agrupación.
+
+---
+
+## Principio de Cobertura Mínima
+
+Una sola respuesta afirmativa NO confirma que todo está bien. Solo confirma que esa pregunta concreta no encontró nada.
+
+Para tener confianza necesitas al menos:
+- Tres preguntas independientes que cubran distintas agrupaciones
+- Si las tres coinciden → información fiable ✅
+- Si hay discrepancia entre cualquiera → hay que investigar esa posición específica
+
+> Una sola respuesta no prueba que el sistema sea estable. Solo prueba que esa pregunta no detectó inestabilidad. Varias preguntas que coinciden — eso sí empieza a ser evidencia.
+
+---
+
+## Qué NO significa no detectar
+
+> "No detectado" ≡ "esta pregunta no encontró diferencia en esta agrupación en este instante"
+> NO significa ≡ "nada cambió en absoluto"
+
+Siempre puede existir otra agrupación, otro operador, otro instante, que sí revele lo que esta ocultó. Por eso permutar no es opcional — es necesario. Una sola vista nunca basta.
+
+---
+
+## En una frase
+
+> Preguntar es elegir qué comparar. Responder es obtener sí o no. Detectar es cuando la respuesta no encaja con lo esperado o cuando dos preguntas honestas sobre el mismo sistema te dan respuestas distintas. Y si una sola pregunta no encuentra nada, no te confíes: quizá solo estás mirando desde el ángulo equivocado. Prueba otra.
+
+---
+
+ZypyZape — Pregunta y Detección
+11 de noviembre de 2026 — España

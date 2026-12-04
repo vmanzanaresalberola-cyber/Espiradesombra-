@@ -1,0 +1,92 @@
+# Flujo Completo — Antigray + Toffoli/K3 + Permutación
+
+---
+
+## Enunciado
+
+Este es el ciclo completo de funcionamiento del sistema: salta al punto de interés con Antigray, verifica con Toffoli si hay cambio consensuado, usa K3 como testigo impar si hay duda, y si algo no encaja — aplica permutación para explorar desde otro ángulo. Todo sin recorrer estados intermedios ni destruir información.
+
+---
+
+## El Ciclo Paso a Paso
+
+---
+
+### PASO 1 — Conocer el Patrón
+Antes de moverte, tienes definida tu secuencia de referencia Antigray: los puntos importantes donde necesitas estar. No necesitas todos los estados intermedios. Solo necesitas saber:
+- Desde dónde partes
+- A dónde vas
+- Cuál es tu referencia fija que nunca cambia
+
+---
+
+### PASO 2 — Salto Directo
+Saltas desde el punto actual al siguiente punto de tu secuencia:
+- No recorres los estados intermedios
+- No mides durante el vuelo
+- Solo aterrizas y observas dónde estás
+
+---
+
+### PASO 3 — Lectura con Toffoli
+Una vez aterrizado, haces tu primera comprobación con Toffoli:
+
+Toffoli(actual, anterior, referencia)
+
+- actual = posición donde estás ahora
+- anterior = posición desde donde saltaste
+- referencia = tu punto base que conoces con seguridad
+
+La pregunta de Toffoli es: "¿han cambiado AMBOS al mismo tiempo y en el mismo sentido?"
+
+- Si los dos controles NO están activos → el objetivo no cambia → "no hay acuerdo para moverse" ✅
+- Si los dos controles SÍ están activos → el objetivo invierte → "confirmado: ambos coinciden en el cambio" ⚡
+
+---
+
+### PASO 4 — Si hay Cancelación → Activar K3
+
+Toffoli te avisa cuando hay acuerdo. Pero si cambian en direcciones opuestas, Toffoli no invierte y podría parecer que nada pasó. Ahí es donde entra K3:
+
+K3 = actual XOR anterior XOR referencia
+
+- Si el resultado es 0 → posible cancelación. Revisa el patrón completo antes de decidir
+- Si el resultado es 1 → cambio confirmado aunque los dos principales se hayan contrarrestado ⚡
+
+> Toffoli busca consenso. K3 busca rastro. Juntos cubren los dos casos: cuando el cambio es unánime y cuando está oculto por compensación mutua.
+
+---
+
+### PASO 5 — Si hay Duda → Permutar
+
+Si las lecturas no son claras o dos respuestas parecen contradecirse, no intentes resolverlo con más mediciones en el mismo sitio:
+
+- Toma las mismas señales
+- Cámbialas de agrupación
+- Haz las mismas preguntas desde otra combinación
+- Compara las respuestas nuevas con las anteriores
+
+Si todas las agrupaciones coinciden → confías y sigues ✅
+Si una agrupación difiere → ahí está lo que necesitas investigar más fino ⚡
+
+---
+
+### PASO 6 — Decidir el Siguiente Movimiento
+
+Según lo encontrado:
+
+- ✅ Todo alineado y confirmado → salta al siguiente punto de tu secuencia
+- ⚡ Cambio detectado pero estable → anótalo, ajusta tu referencia si es necesario, y sigue
+- ❗ Discrepancias entre agrupaciones → no saltes lejos. Reduce el salto y verifica con pasos más pequeños hasta clarificar
+- ⚠️ Cancelación detectada por K3 → confirma con una tercera lectura antes de moverte
+
+---
+
+## En una frase
+
+> Vas directo donde necesitas. Compruebas si hay consenso. Si se ocultan, tu testigo impar lo revela. Y si sigues sin ver claro, no mires más de cerca — mira desde otro ángulo. No necesitas ver cada grano de arena para saber que llegaste a la orilla.
+
+---
+
+ZypyZape — Flujo Completo del Sistema
+11 de noviembre de 2026 — España

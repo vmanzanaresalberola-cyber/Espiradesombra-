@@ -1,0 +1,314 @@
+🔩 Hardware Necesario — Kuramoto Eléctrico + ZypyZape (sin Quijote)
+
+Aclaración previa
+
+Sí, es exactamente lo que dices:
+
+· Kuramoto = acoplamiento eléctrico por las 6 conexiones u-v-w entre M1-M2 y el anillo A1-A3
+· ZypyZape = modulación de par por azimut en cada máquina (60° sectors)
+· NO hay Quijote (ni masas radiales, ni turbinas de punta, ni paso cíclico)
+
+Lo que hay que comprar (no se puede suponer):
+
+---
+
+1. Hardware imprescindible (NO mockeable)
+
+1.1 Turbinas y rotores
+
+# Componente Cantidad Especificación Coste unitario Coste total
+H1 Turbina central M1 1 2 MW, R=40 m, 3 palas, PMSG o DFIG (existente) —
+H2 Turbina central M2 1 2 MW, R=40 m, 3 palas, PMSG o DFIG (existente) —
+H3 Turbina anillo A1 1 1.2 MW, R=20 m, 3 palas (existente) —
+H4 Turbina anillo A2 1 1.2 MW, R=20 m, 3 palas (existente) —
+H5 Turbina anillo A3 1 1.2 MW, R=20 m, 3 palas (existente) —
+
+Nota: si las turbinas no existen, el proyecto no tiene sentido (es retrofit).
+
+1.2 Conexión eléctrica (las 6 conexiones)
+
+# Componente Cantidad Especificación Coste unitario Coste total
+H6 Cable de potencia trifásico 6 tramos 3×240 mm² Cu, 500 m ~15 k€/tramo 90 k€
+H7 Bornes de conexión 12 630 A, IP65 500 € 6 k€
+H8 Protecciones (fusibles + seccionadores) 6 630 A, 690 V 2 k€ 12 k€
+H9 Transformadores de medida (TI/TP) 6 600/5 A, 690/√3 V 1.5 k€ 9 k€
+
+Subtotal conexión eléctrica: ~117 k€
+
+1.3 Encoders y sensores de fase
+
+# Componente Cantidad Especificación Coste unitario Coste total
+H10 Encoder absoluto 12h 5 1024 ppr, IP67 1.2 k€ 6 k€
+H11 Encoder absoluto 6h 5 1024 ppr, IP67 1.2 k€ 6 k€
+H12 Sensor de corriente (anillo) 9 200 A, 0.5% precisión 400 € 3.6 k€
+H13 Sensor de tensión 6 690 V, 0.5% 300 € 1.8 k€
+H14 Anemómetro ultrasónico 5 0–50 m/s, ±0.3 m/s 2 k€ 10 k€
+H15 Sensor de posición de pitch 5 0–90°, ±0.5° 800 € 4 k€
+
+Subtotal sensores: ~31.4 k€
+
+1.4 PLCs y control
+
+# Componente Cantidad Especificación Coste unitario Coste total
+H16 PLC de control 5 WAGO PFC200 G2 / Beckhoff CX5140 3 k€ 15 k€
+H17 PLC Safety SIL 3 5 WAGO PFC200 Safety / TwinSAFE 8 k€ 40 k€
+H18 Módulos E/S analógicas 10 8 AI / 8 AO 500 € 5 k€
+H19 Módulos E/S digitales 10 16 DI / 16 DO 300 € 3 k€
+
+Subtotal PLCs: ~63 k€
+
+1.5 Comunicaciones
+
+# Componente Cantidad Especificación Coste unitario Coste total
+H20 Switch EtherCAT 5 Beckhoff EK1100 + EL terminals 1.5 k€ 7.5 k€
+H21 Switch TSN 3 Hirschmann RSP / Siemens SCALANCE 15 k€ 45 k€
+H22 Firewall industrial 3 Moxa EDR-G9010 / Hirschmann EAGLE40 5 k€ 15 k€
+H23 Servidor NTP/PTP 1 Meinberg LANTIME / similar 8 k€ 8 k€
+
+Subtotal comunicaciones: ~75.5 k€
+
+1.6 Seguridad física
+
+# Componente Cantidad Especificación Coste unitario Coste total
+H24 E-Stop doble canal 15 Pilz / Schmersal, SIL 3 400 € 6 k€
+H25 Relé de seguridad 5 Pilz PNOZ, SIL 3 800 € 4 k€
+H26 Sensor de sobrevelocidad 15 Inductivo, 2oo3 600 € 9 k€
+H27 Sensor de freno 5 Final de carrera 200 € 1 k€
+
+Subtotal seguridad: ~20 k€
+
+1.7 Resumen hardware imprescindible
+
+Categoría Coste
+Conexión eléctrica 117 k€
+Sensores 31.4 k€
+PLCs y control 63 k€
+Comunicaciones 75.5 k€
+Seguridad 20 k€
+Total hardware ~307 k€
+
+Añadir:
+
+· Ingeniería: 250 k€
+· Instalación: 100 k€
+· Puesta en marcha: 80 k€
+· Certificación: 500 k€
+· Total proyecto: ~1.24 M€
+
+---
+
+2. Hardware opcional (mockeable)
+
+# Componente ¿Mockeable? Notas
+O1 BESS ✅ Sí Sin BESS, no hay FFR, pero el sistema funciona
+O2 SIEM ✅ Sí Logger local en PLC
+O3 IDS industrial ✅ Sí Flags manuales
+O4 HSM ✅ Sí Clave hardcoded (no seguro)
+O5 Servidor MFA ✅ Sí Placeholder
+O6 PKI/CA ✅ Sí Certificados hardcoded
+
+---
+
+3. Parámetros que determinan el éxito
+
+3.1 Parámetros físicos de la turbina (5 uds)
+
+Parámetro Símbolo Valor típico Rango aceptable Impacto en éxito
+Radio del rotor R 40 m (M) / 20 m (A) ±2 m Alto (define A)
+Velocidad nominal ω_rated 1.5 rad/s (M) / 2.0 (A) ±10% Alto (define λ)
+Inercia del rotor I 8·10⁶ (M) / 4·10⁶ (A) kg·m² ±15% Medio (afecta dinámica)
+Cp máximo Cp_max 0.45 0.40–0.48 Alto (captura)
+λ óptimo λ_opt 7.5 7.0–8.0 Alto (eficiencia)
+Tiempo de respuesta de pitch t_pitch 5 s 3–10 s Medio (ZypyZape)
+Constante de tiempo del generador τ_gen 0.1 s 0.05–0.2 s Bajo
+
+3.2 Parámetros de la conexión eléctrica
+
+Parámetro Símbolo Valor típico Rango aceptable Impacto
+Impedancia del cable Z_cable 0.1 + j0.05 Ω < 0.2 Ω Alto (rigidez K)
+Distancia entre máquinas d 500 m 100–1000 m Alto (pérdidas)
+Nivel de tensión V 690 V 600–1000 V Alto (K)
+Frecuencia f 50 Hz 50 ± 0.5 Hz Medio
+Desfase entre fases Δφ_fase 120° ±5° Crítico (si falla, no hay Kuramoto)
+
+3.3 Parámetros de control (ZypyZape)
+
+Parámetro Símbolo Valor típico Rango Impacto
+Modulación sectorial ε_sector 0.15 (M) / 0.12 (A) 0.05–0.20 Alto (captura vs fatiga)
+Ganancia de frecuencia lock K_φ 0.05 0.01–0.10 Alto (alineación)
+Rate limit de par dτ/dt 0.05 pu/s 0.02–0.10 Medio (suavidad)
+Umbral de coherencia CV_threshold 0.15 0.10–0.25 Alto (activación)
+Umbral crítico CV_critical 0.25 0.20–0.35 Medio (inhibición)
+Umbral de fase bloqueada Δφ_locked 5° 3–10° Medio (coupling)
+
+3.4 Parámetros de la red y entorno
+
+Parámetro Símbolo Valor típico Rango Impacto
+Viento medio v_mean 8 m/s 5–12 m/s Alto (captura)
+Coherencia de viento CV(v) 0.10 0.05–0.30 Crítico (activa/desactiva freq lock)
+Turbulencia TI 0.15 0.05–0.30 Medio
+Inercia de red H_grid 4 s 2–6 s Medio
+Amortiguamiento de red D_grid 2 pu 1–3 pu Bajo
+Precio de electricidad p_elec 65 €/MWh 40–100 €/MWh Alto (ROI)
+Precio de servicios de red p_serv 30 €/MWh 0–80 €/MWh Alto (ingresos)
+
+---
+
+4. Suposición de resultados para comparación
+
+4.1 Escenario base: ZypyZape puro (sin acoplamiento eléctrico)
+
+Parámetro Valor asumido
+Turbinas 5 (2M + 3A), sin conexión eléctrica entre ellas
+Control ZypyZape individual por turbina
+Comunicación Ninguna (cada PLC local)
+Wind coherence 0.10 (vientos coherentes, mismo parque)
+Captura de viento +1.0 a +1.5 % vs. MPPT clásico
+THD Sin mejora
+Vida útil +5 a +10 %
+CAPEX 1.0× (base)
+Payback 4–5 años
+
+4.2 Escenario nuevo: Kuramoto eléctrico + ZypyZape
+
+Parámetro Valor asumido
+Turbinas 5 (2M + 3A), conectadas eléctricamente por 6 cables
+Control ZypyZape colectivo sobre fase común + frecuencia lock
+Comunicación EtherCAT/TSN
+Wind coherence 0.10 (vientos coherentes)
+Captura de viento +2.5 a +4.3 % vs. MPPT clásico
+THD −30 a −50 %
+Vida útil +15 a +25 %
+CAPEX 2.2× (base + 307 k€ hardware + certificación)
+Payback 6–7 años
+
+4.3 Comparación directa
+
+Métrica ZypyZape puro Kuramoto + ZypyZape Diferencia
+Captura +1.0–1.5 % +2.5–4.3 % +1.5–2.8 pp
+THD 0 % −30 a −50 % Mejora significativa
+Vida útil +5–10 % +15–25 % +10–15 pp
+CAPEX 1.0× (base) 2.2× +120 %
+Payback 4–5 años 6–7 años +2 años
+Complejidad Baja Alta —
+Retrofit ✅ Fácil ⚠️ Requiere recablear —
+Riesgo Bajo Medio (cableado) —
+
+---
+
+5. Parámetros de éxito cuantificados
+
+5.1 Para el ZypyZape puro
+
+Parámetro Umbral de éxito Cómo se mide
+Captura de viento +1.0 % Comparar P_gen con/sin ZypyZape
+THD Sin cambio Medir con analizador
+Vida útil +5 % Simulación de fatiga
+Payback < 6 años Flujo de caja
+Disponibilidad 98 % SCADA
+
+5.2 Para el Kuramoto eléctrico + ZypyZape
+
+Parámetro Umbral de éxito Cómo se mide
+Captura de viento +2.5 % Comparar P_gen con/sin
+Δφ entre máquinas < 5° Encoders
+Coherencia r 0.85 FB_CouplingDetector
+THD < 5 % Analizador de red
+Eficiencia del filtro 0.8 FB_HarmonicMonitor
+Vida útil +15 % Simulación de fatiga
+Payback < 7 años Flujo de caja
+Disponibilidad 98 % SCADA
+MTBF 50,000 h Historial
+
+5.3 Condiciones de fallo (cuándo abandonar)
+
+Condición Acción
+Δφ > 30° persistente Desconectar el acoplamiento eléctrico
+CV(v) > 0.30 Deshabilitar frecuencia lock
+THD > 10 % Revisar conexión eléctrica
+Captura < +1.5 % El acoplamiento no aporta → volver a ZypyZape puro
+Payback > 8 años El proyecto no es rentable
+MTBF < 20,000 h La complejidad no compensa
+
+---
+
+6. Suposición de resultados por escenario
+
+6.1 Escenario A — Vientos coherentes (CV = 0.10)
+
+Métrica Zypy puro Kuramoto + Zypy
+Captura +1.2 % +3.5 %
+THD 0 % −40 %
+Vida útil +8 % +20 %
+Payback 4.5 años 6.0 años
+
+Conclusión: Kuramoto + Zypy gana en captura y vida útil, pero pierde en payback. Solo rentable si el precio de servicios de red es alto (>50 €/MWh).
+
+6.2 Escenario B — Vientos moderados (CV = 0.20)
+
+Métrica Zypy puro Kuramoto + Zypy
+Captura +1.2 % +1.8 %
+THD 0 % −40 %
+Vida útil +8 % +15 %
+Payback 4.5 años 8.5 años
+
+Conclusión: Kuramoto + Zypy pierde. El acoplamiento fuerza ω común y el coste supera al beneficio.
+
+6.3 Escenario C — Vientos distintos (CV = 0.30)
+
+Métrica Zypy puro Kuramoto + Zypy
+Captura +1.2 % −1.5 %
+THD 0 % −40 %
+Vida útil +8 % +5 %
+Payback 4.5 años ∞
+
+Conclusión: Kuramoto + Zypy pierde claramente. El acoplamiento es contraproducente.
+
+6.4 Resumen de escenarios
+
+Escenario CV(v) Captura K+Z Payback Recomendación
+A — Coherente 0.10 +3.5 % 6.0 años ✅ Instalar
+B — Moderado 0.20 +1.8 % 8.5 años ⚠️ No instalar
+C — Distinto 0.30 −1.5 % ∞ ❌ No instalar
+
+---
+
+7. Lista de parámetros para el banco de pruebas
+
+7.1 Parámetros a medir en banco
+
+Parámetro Instrumento Frecuencia Umbral
+Δφ entre máquinas Encoder + PLC 10 ms < 5° (éxito)
+r de Kuramoto FB_CouplingDetector 10 ms 0.85 (éxito)
+THD Analizador de red 1 s < 5 % (éxito)
+Corriente de secuencia cero Sensor de corriente 1 s < 10 % nominal
+Captura de viento Medidor de potencia 1 min +2.5 %
+Fatiga Simulación rainflow 1 h +15 % vida útil
+Latencia EtherCAT Wireshark continuo < 1 ms
+Jitter Wireshark continuo < 100 µs
+Temperatura de cables Sensor NTC 1 min < 70 °C
+Tensión de bus DC Sensor de tensión 1 min 690 V ± 5 %
+
+7.2 Parámetros a medir en campo (después)
+
+Parámetro Instrumento Frecuencia
+Δφ real Encoder + PLC continuo
+THD real Analizador de red continuo
+Captura anual Medidor fiscal mensual
+Disponibilidad SCADA continuo
+MTBF Historial anual
+Payback real Contabilidad anual
+
+---
+
+8. Resumen
+
+Aspecto Valor
+Hardware necesario ~307 k€ (5 turbinas + conexión + sensores + PLCs + comunicaciones)
+CAPEX total ~1.24 M€ (incluye ingeniería + certificación)
+Parámetros críticos Δφ, CV(v), THD, captura, payback
+Escenario ganador CV(v) < 0.15 (vientos coherentes)
+Escenario perdedor CV(v) > 0.25 (vientos distintos)
+Umbral de decisión Payback < 7 años
+
+El hardware es el que hemos definido. Los parámetros son los que determinan el éxito. Los escenarios muestran cuándo gana y cuándo pierde. La comparación con ZypyZape puro está clara: Kuramoto + ZypyZape gana solo con vientos coherentes.

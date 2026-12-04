@@ -1,0 +1,90 @@
+# Interpretación de la Matriz — Leer los Tres Recorridos
+
+---
+
+## Enunciado
+
+Los tres recorridos no son solo lugares donde mirar. Cada uno cuenta una historia distinta del mismo sistema. La diagonal te habla de identidad, la invertida de equilibrio global, y el triángulo inferior de relaciones locales. Cuando los tres coinciden, tienes la imagen completa. Cuando discrepan, ahí es donde el sistema te está diciendo que hay algo que no se ve desde una sola perspectiva.
+
+---
+
+## Qué significa cada recorrido
+
+### Diagonal Principal — La Identidad
+> Lo que cada señal es consigo misma. Tu base de confianza.
+
+Si siempre da 0 = cada señal coincide consigo misma ✅
+Si alguna da 1 = esa señal no es coherente ni consigo misma ❗
+
+> Significado: si la diagonal falla, no importa lo que digan los demás recorridos. El sistema ha perdido su referencia básica. No sigas — vuelve al inicio y reconfirma qué es cada señal antes de comparar nada.
+
+### Diagonal Invertida — El Equilibrio de Extremos
+> Cómo se comportan las partes más alejadas del sistema entre sí. Tu indicador de desalineación global.
+
+Si da 0 = los extremos están equilibrados ✅
+Si da 1 = hay una brecha que cruza todo el sistema de punta a punta ⚡
+
+> Significado: aquí es donde aparece primero el desfase general. Los vecinos pueden estar bien entre sí mientras los extremos ya se han separado. La invertida te avisa de que el sistema entero se está desplazando antes de que lo noten las partes cercanas.
+
+### Triángulo Inferior — El Mapa de Vecinos
+> Cada par de señales que se tocan o están cerca entre sí. Tu detalle fino del sistema.
+
+Si todo da 0 = todas las relaciones locales están alineadas ✅
+Si solo algunos pares dan 1 = ahí está el problema concreto ⚡
+Si pares cercanos coinciden pero saltos más grandes difieren = patrón de movimiento, no error ❗
+
+> Significado: aquí es donde vives la mayor parte del tiempo. La mayoría de las veces todo está bien excepto uno o dos pares. No necesitas arreglar todo el sistema. Solo lo que está justo donde la diferencia aparece.
+
+---
+
+## Combinaciones más comunes
+
+### Caso 1 — Todo en orden
+Diagonal = 0 ✅
+Invertida = 0 ✅
+Inferior = todos 0 ✅
+
+> Interpretación: el sistema es coherente consigo mismo, los extremos están equilibrados, y todos los vecinos están alineados. No hay movimiento oculto. No hay diferencia local. Todo funciona como debe.
+> Acción: pasa al siguiente instante sin ajustar nada.
+
+### Caso 2 — Desplazamiento global de fase
+Diagonal = 0 ✅
+Invertida = 1 ⚡
+Inferior = mayoría 0, algunos pares intermedios = 1
+
+> Interpretación: ninguna señal está rota. Los vecinos siguen cuidándose. Pero el sistema entero se ha desplazado como conjunto. No es fallo de una parte — es movimiento de todo el conjunto.
+> Acción: actualiza tu referencia base. No corrijas cada par — ajusta desde dónde estás midiendo todo. El sistema no está roto — está en otro sitio.
+
+### Caso 3 — Problema localizado
+Diagonal = 0 ✅
+Invertida = 0 ✅
+Inferior = solo un par = 1, el resto = 0 ✅
+
+> Interpretación: el sistema entero está estable excepto en un punto concreto. Dos señales vecinas se han desalineado entre sí. El resto del sistema no se ha enterado.
+> Acción: solo ajusta ese par específico. No reajustes el sistema entero por una sola relación local. El resto funciona bien — déjalo tranquilo.
+
+### Caso 4 — Patrón de movimiento, no error
+Diagonal = 0 ✅
+Invertida = 1 ⚡
+Inferior = pares cercanos = 0, pares con salto = 1
+
+> Interpretación: cuanto más lejos mira una señal, más diferencia encuentra. Las vecinas están bien. Las distantes no. Esto no es ruido — es el sistema moviéndose en una dirección. La fase está avanzando.
+> Acción: no corrijas. Confirma el patrón con la siguiente lectura. Si se repite, es movimiento natural del sistema, no fallo que hay que parar.
+
+### Caso 5 — Pérdida de referencia
+Diagonal = alguna señal da 1 ❗
+Cualquier otro recorrido = lo que dé, no confíes
+
+> Interpretación: una señal ya no coincide ni consigo misma. No sabes qué comparar porque no sabes qué es esa señal en este instante.
+> Acción: detente. No intentes resolver nada. Vuelve al estado base y reconfirma todas las señales una por una. Cuando la diagonal vuelva a ser toda 0, entonces continúa.
+
+---
+
+## En una frase
+
+> La diagonal te dice si puedes confiar en lo que miras. La invertida te dice si el conjunto entero se ha desplazado. El triángulo inferior te dice exactamente dónde se ha soltado algo. No busques una única respuesta verdadera. Aprende a leer las tres y sabrás no solo qué cambió, sino de qué tipo de cambio se trata.
+
+---
+
+Interpretación de la Matriz de Exploración
+11 de noviembre de 2026 — España

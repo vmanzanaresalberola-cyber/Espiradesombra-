@@ -1,0 +1,72 @@
+Método de Tres Recorridos — Procedimiento Completo
+
+Enunciado
+
+Dado un conjunto de señales organizadas en matriz, basta con recorrer tres caminos sistemáticos para obtener toda la información disponible: la diagonal principal, la diagonal invertida, y el triángulo inferior. Con estos tres recorridos identificas lo estable, lo asimétrico y todas las relaciones únicas, sin repeticiones ni huecos sin explorar.
+
+Paso 1 — Organizar las Señales
+
+Coloca tus señales como filas y columnas en el mismo orden:
+
+s1 s2 s3 s4 ┌──────────────┐ 
+
+s1 │ │ s2 │ │ s3 │ │ s4 │ │ └──────────────┘
+
+El orden inicial no importa mientras seas consistente. Lo que importa es que cada señal aparece una vez como fila y una vez como columna.
+
+Paso 2 — Recorrer la Diagonal Principal
+
+Compara cada señal consigo misma:
+
+s1 con s1 → debería ser igual = 0 ✅ s2 con s2 → debería ser igual = 0 ✅ s3 con s3 → debería ser igual = 0 ✅ s4 con s4 → debería ser igual = 0 ✅
+
+Qué buscas aquí: tu referencia base. Si algo aquí no es igual a sí mismo, el sistema ha perdido coherencia fundamental. Todo lo demás se construye sobre esta base.
+
+Acción:
+
+Todas dan 0 → base estable ✅
+
+Cualquiera da 1 → inconsistencia interna ⚡ no continúes hasta clarificar
+
+Paso 3 — Recorrer la Diagonal Invertida
+
+Cruza cada señal con la que está en el extremo opuesto:
+
+s1 con s4 → compara los extremos s2 con s3 → compara los intermedios s3 con s2 → es la misma relación, no repitas s4 con s1 → es la misma relación, no repitas
+
+Qué buscas aquí: las discrepancias de mayor alcance. Si hay desalineación global, suele aparecer primero aquí antes que entre vecinos cercanos.
+
+Acción:
+
+Ambas dan 0 → los extremos coinciden ✅
+
+Una da 1 → hay diferencia entre extremos ⚡ investiga desde hacia afuera hacia dentro
+
+Paso 4 — Recorrer el Triángulo Inferior
+
+Compara cada señal con todas las que tiene debajo, exactamente una vez cada par:
+
+s2 con s1 → vecinos inmediatos s3 con s1 → salto de uno s3 con s2 → vecinos inmediatos s4 con s1 → salto de dos s4 con s2 → salto de uno s4 con s3 → vecinos inmediatos
+
+NO recorras la parte superior. s1 con s2 es lo mismo que s2 con s1. Cambiará el orden de la respuesta pero no la información que obtienes. Recorrerla sería repetir trabajo sin ganar nada.
+
+Qué buscas aquí: el mapa completo de relaciones locales. Dónde cada par difiere y dónde coincide. Aquí es donde localizas exactamente qué par está desalineado sin levantar la vista a toda la matriz.
+
+Acción:
+
+Todas dan 0 → todas las relaciones locales están alineadas ✅
+
+Algunas dan 1 → anota qué par difiere y si es vecino o salto ⚡
+
+Si las vecinas coinciden pero los saltos difieren → el patrón es de fase, no de ruido ❗
+
+Paso 5 — Interpretar los Tres Resultados
+
+Lo que encuentras en los tres recorridosQué significaQué hacerDiagonal=0, Invertida=0, Inferior todas=0Sistema completamente alineado en todas las perspectivas✅ Estable. Siguiente instanteDiagonal=0, Invertida=1, Inferior mezclaDiferencia global entre extremos pero vecinos bien alineados⚡ No es fallo local — es desplazamiento de fase general. Ajusta referencia, no el vecinoDiagonal=0, Invertida=0, Inferior alguna=1Solo un par de vecinos difiere⚡ Problema localizado. Solo investiga ese par concreto, no todo el sistemaDiagonal con 1Una señal no coincide ni consigo misma❗ Inconsistencia interna. No operes. Vuelve a leer desde el estado base 
+
+En una frase
+
+La diagonal te confirma que el sistema sigue siendo él mismo. La invertida te dice si los extremos se han separado. El triángulo inferior te muestra cada relación de vecinos una sola vez. Con esos tres recorridos tienes el mapa completo: qué está quieto, qué se mueve junto, y exactamente dónde se separaron sin levantar la vista de lo necesario.
+
+Método de Tres Recorridos — Procedimiento Completo 11 de noviembre de 2026 — España
+

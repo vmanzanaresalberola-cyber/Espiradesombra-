@@ -1,0 +1,111 @@
+# K3 Phase Detector — con Toffoli en lugar de XOR
+
+---
+
+## Qué es la puerta de Toffoli
+
+Toffoli tiene tres entradas: dos de control (c1, c2) y una objetivo (t). Su regla es muy sencilla:
+
+Solo si AMBOS controles están a 1 → se invierte el objetivo. En cualquier otro caso, todo sigue igual.
+
+Tabla de verdad:
+
+c1 c2 t → salida
+0  0  0 → 0  ✅ no cambia
+0  0  1 → 1  ✅ no cambia
+0  1  0 → 0  ✅ no cambia
+0  1  1 → 1  ✅ no cambia
+1  0  0 → 0  ✅ no cambia
+1  0  1 → 1  ✅ no cambia
+1  1  0 → 1  ⚡ CAMBIA
+1  1  1 → 0  ⚡ CAMBIA
+
+Fórmula: t_salida = t XOR (c1 AND c2)
+
+Lo importante: es reversible. Lo que hace, lo deshace. No pierdes información.
+
+---
+
+## K3 con Toffoli — cómo funciona
+
+La estructura: dos señales de control, una señal objetivo que también actúa como referencia:
+
+Toffoli(c1, c2, t)
+
+- c1 = estado actual
+- c2 = estado anterior
+- t = referencia fija / estado base
+
+La lectura no es simplemente "hay diferencia". Es: "¿han cambiado AMBOS al mismo tiempo?"
+
+---
+
+## Con Gray estándar
+
+Gray cambia 1 bit cada paso:
+
+Paso 0→1: cambia solo c1
+c1=1, c2=0, t=0 → 0 AND 1 = 0 → t no cambia → "no hay acuerdo para cambiar" ✅
+
+Paso 1→2: cambia solo c2
+c1=1, c2=1 → ambos a 1 → se cumple la condición → t invierte ⚡ "confirmado: ambos coinciden en el cambio" ✅
+
+**Ventaja:** Toffoli solo actúa cuando hay acuerdo real. Evita falsos positivos por ruido en un solo canal.
+**Inconveniente:** necesitas que coincidan los dos controles para detectar — es más estricto que XOR.
+
+---
+
+## Con Antigray — donde de verdad brilla
+
+Antigray salta 2 bits a la vez. Aquí es donde Toffoli se diferencia de XOR:
+
+### Caso 1 — cambian los dos bits en la misma dirección
+c1 pasa de 0→1, c2 pasa de 0→1
+→ ambos a 1 → se cumple la condición → t invierte ⚡ "los dos confirman el cambio" ✅
+
+### Caso 2 — cambian en direcciones opuestas (cancelación)
+c1 pasa de 0→1, c2 pasa de 1→0
+→ uno es 1, el otro es 0 → condición NO cumplida → t NO cambia
+→ XOR te diría 0 = "nada pasó" ❌ FALSO NEGATIVO
+→ Toffoli te dice: "no hubo acuerdo unánime, no confirmo el cambio" ⚠️ no invierte pero NO miente
+
+### Caso 3 — solo cambia uno
+c1=1, c2=0 → no hay acuerdo → t sigue igual
+→ No invierte, pero sabes que el cambio es parcial, no consensuado
+
+---
+
+## Diferencia clave: XOR vs Toffoli
+
+| Situación | XOR = ¿son distintos? | Toffoli = ¿coinciden ambos en el cambio? |
+|-----------|----------------------|----------------------------------------|
+| Cambia solo uno | Detecta = 1 ✅ | No hay acuerdo = no invierte ⚠️ |
+| Cambian dos igual | Detecta = 0 ❌ pierde señal | Acuerdo unánime = invierte ✅ |
+| Cambian dos opuesto | Detecta = 0 ❌ FALSO NEGATIVO | Sin acuerdo = no invierte, no miente ⚠️ |
+| Todos quietos | 0 ✅ | Sin cambio ✅ |
+
+> 💡 XOR detecta diferencia pero se pierde cuando se cancelan. Toffoli requiere consenso: solo cuando los dos controles dicen lo mismo, el sistema ajusta. No es mejor — responde una pregunta distinta.
+
+---
+
+## Por qué es reversible — la gran ventaja
+
+XOR es irreversible: si solo ves el resultado, no sabes qué entradas había.
+Toffoli devuelve las tres señales intactas:
+
+Entrada: 1, 1, 0 → Salida: 1, 1, 1
+Solo miras la salida y sabes exactamente qué entradas tenías. Puedes deshacer la operación en el mismo instante.
+
+Esto encaja perfecto con tu ciclo ZypyZape: lees, ajustas si hay acuerdo, y el sistema vuelve sin rastro de que lo miraste. No alteras el sistema más allá de la corrección que consensuaste.
+
+---
+
+## En una frase
+
+> XOR pregunta: "¿algo cambió?" — responde rápido pero puede perderse cuando las señales se cancelan.
+> Toffoli pregunta: "¿están los dos de acuerdo en cambiar?" — solo actúa cuando hay consenso real. Es más lento porque necesita confirmación mutua, pero nunca invierte por error. Y lo más importante: lo que hace, lo puede deshacer. No deja huella. Solo ajusta cuando todos están de acuerdo en que hay que moverse.
+
+---
+
+ZypyZape — K3 Phase Detector con Toffoli
+11 de noviembre de 2026 — España

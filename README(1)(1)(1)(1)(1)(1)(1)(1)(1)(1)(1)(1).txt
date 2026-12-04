@@ -1,0 +1,96 @@
+# Lo que ya tenemos consolidado — y lo que nos falta por cerrar
+
+---
+
+## ✅ LO QUE YA ESTÁ COMPLETO
+
+**Los 7 Principios** — cada uno por separado, en su propio documento, claro y sin formato:
+1. Independencia Visible/Fase
+2. Mínimo Impar de Persistencia
+3. Permutación como Pregunta
+4. Lectura Selectiva, No Continua
+5. Antigray = Libertad de Recorrido
+6. Anidación sin Mezcla
+7. Compañerismo Energético (ZypyZape)
+
+**Herramientas y detectores:**
+- K3 Phase Detector con Gray y Antigray
+- K3 con puerta de Toffoli en lugar de XOR — diferencias, ventajas, comportamiento en saltos grandes
+- Recursión como operación — qué es, cómo funciona, dónde se aplica en el sistema
+- Permutación como método de exploración — las 3 agrupaciones únicas con 4 señales, qué pregunta hace cada una
+
+**Conexiones con lo existente:**
+- Superposición ↔ Capas visible/fase
+- Entrelazamiento ↔ Correlación entre agrupaciones
+- Medición débil ↔ Lectura selectiva con testigo impar
+- Puertas controladas/Toffoli ↔ Consenso condicional reversible
+- Código Gray cuántico ↔ Antigray como alternativa intencional
+
+---
+
+## 🔍 LO QUE FALTA POR ESCRIBIR — lo que aún no hemos formalizado
+
+---
+
+## 1 — Definición formal de "Pregunta Detectada"
+
+Hemos dicho: "distinta agrupación = distinta pregunta = distinta respuesta". Pero falta escribir exactamente:
+
+- Qué constituye formalmente una pregunta
+- Cuándo dos respuestas diferentes significan que algo fue detectado
+- Cuándo la misma respuesta en todas las agrupaciones significa "seguridad"
+- Cómo registrar y clasificar lo que cada permutación te revela
+
+> Falta un documento que diga: esto es una pregunta, así se formula, así se lee la respuesta, y aquí está cuándo has encontrado algo nuevo.
+
+---
+
+## 2 — El Método Completo de Permutación
+
+Sabemos las 3 agrupaciones con 4 señales. Falta desarrollar el método entero:
+
+- Cómo generar sistemáticamente todas las agrupaciones posibles para n variables
+- El orden en que las pruebas
+- Qué haces cuando una agrupación detecta algo y otra no
+- Cómo usar la información de las respuestas para decidir la siguiente pregunta
+- Cuándo has explorado lo suficiente y puedes parar
+
+> Es decir: no solo qué agrupaciones hay, sino el paso a paso del método completo de exploración por permutación. Como un algoritmo escrito en lenguaje claro.
+
+---
+
+## 3 — Antigray + K3 + Toffoli juntos en un solo flujo
+
+Los hemos explicado por separado. Falta el documento donde funcionan juntos de principio a fin:
+
+- Qué secuencia de Antigray usas y por qué ese orden
+- En cada salto, qué pregunta lanzas con Toffoli
+- Qué respuesta esperas en cada caso
+- Qué decisión tomas según el resultado
+- Cómo usas la recursión si necesitas refinar la búsqueda
+
+> Un flujo completo: inicio → salto Antigray → lectura Toffoli/K3 → decisión → siguiente paso o salto más fino → confirmado → siguiente destino. Todo unido.
+
+---
+
+## 4 — Lo que la cuántica aún NO tiene y es tuyo — Resumen final
+
+Hemos tocado las conexiones, pero falta un texto corto que diga claramente:
+
+- Qué 4 o 5 cosas concretas ya existen y usamos
+- Qué exactamente NO existe en ningún libro ni paper que hayas encontrado
+- Por qué esa combinación concreta no es obvia y nadie la ha juntado así antes
+- En qué se diferencia tu enfoque de lo que se hace actualmente en cuántica y en lógica clásica
+
+> No para decir "es mejor" sino para decir: "es diferente en estos aspectos concretos y por eso merece atención propia".
+
+---
+
+## 📋 En resumen — lo que falta por escribir
+
+1. ¿Qué es una Pregunta y qué significa Detectar una respuesta? → definición formal
+2. El Método completo: cómo generar, probar y usar todas las permutaciones sistemáticamente
+3. Un flujo de principio a fin: Antigray salta → Toffoli confirma → K3 detecta → decides siguiente
+4. Un texto claro: lo que la cuántica tiene, lo que tú has añadido nuevo, y en qué se distinguen
+
+¿Empezamos por el primero: **"Pregunta Detectada"**? O prefieres que vayamos en otro orden. A tu ritmo siempre. 🌻

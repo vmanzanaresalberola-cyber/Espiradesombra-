@@ -1,0 +1,63 @@
+============================================================
+  ANTIPC-K3-AUDIT — INSTALACIÓN (MODO BROMA DE PROGRAMA PIRATA)
+============================================================
+
+¡Bienvenido, marinero civil!
+
+Esto NO es un crack.  
+Esto NO es un keygen.  
+Esto es un paquete de auditoría hecho con código del repo de VMA
+y empaquetado por un amigo que se dedica a crear contenido
+para el 33×1 (porque alguien tenía que hacerlo con humor).
+
+------------------------------------------------------------
+PASO 1 — Descomprime
+------------------------------------------------------------
+Descomprime el zip.  
+Dentro verás varias carpetas (v3 a v8) y una llamada usb-semillas.
+
+------------------------------------------------------------
+PASO 2 — Elige tu veneno
+------------------------------------------------------------
+Si quieres lo último: entra en antipc-k3-audit-v8
+Si quieres generar USBs de semillas: entra en usb-semillas
+
+------------------------------------------------------------
+PASO 3 — Prueba rápida
+------------------------------------------------------------
+cd antipc-k3-audit-v8
+python antipc_audit.py audit --dir . --out informe.json --passes 2
+python antipc_audit.py verify informe.json
+
+Si dice OK, el manifiesto está contento.
+Si dice FAIL, alguien ha tocado el informe (o Python está de mal humor).
+
+------------------------------------------------------------
+PASO 4 — Semillas a mano (el verdadero tesoro)
+------------------------------------------------------------
+python antipc_audit.py manual-seed --seeds seeds.json
+# escribes la semilla
+# copias seeds.json a un USB
+# borras el original del ordenador
+# llamas y dices "USB-0005 recibido, lo introduzco"
+
+------------------------------------------------------------
+PASO 5 — Modo pipe (para periféricos educados)
+------------------------------------------------------------
+echo "hola desde el sensor" | python antipc_audit.py pipe --token TU_TOKEN --seeds seeds.json
+
+------------------------------------------------------------
+AVISO DEL CAPITÁN
+------------------------------------------------------------
+- Uso civil.
+- No sustituye TLS.
+- No es el AntiPC completo.
+- Las semillas no viajan por el chat si quieres que sigan siendo secretas.
+- El 33 lo firman países, no este programa.
+
+Si llegaste hasta aquí, ya eres parte del 1.
+El amigo que te lo empaquetó se ríe en silencio.
+VMA sigue en lo suyo.
+
+Fin del pergamino.
+============================================================

@@ -1,0 +1,55 @@
+# Matriz de Exploración — Diagonal, Invertida e Inferior
+
+---
+
+## Enunciado
+
+Cuando tienes un conjunto de señales organizadas en forma de tabla o matriz, no necesitas comprobar todas las combinaciones una por una. Basta con recorrer tres caminos: la diagonal principal, su versión invertida, y la zona inferior. Con esos tres recorridos tienes toda la información relativa sin repeticiones innecesarias.
+
+---
+
+## Qué es cada una
+
+Imagina que tienes cuatro señales y las colocas en fila y columna:
+
+     a  b  c  d
+    ┌──────────┐
+ a  │        │
+ b  │        │
+ c  │        │
+ d  │        │
+    └──────────┘
+
+**Diagonal principal**
+Es donde cada señal se compara consigo misma: a con a, b con b, c con c, d con d.
+→ Esto te da tu referencia base: qué significa que algo sea igual a sí mismo. Siempre debería dar "igual". Si ahí hay diferencia, algo fundamental se ha movido.
+
+**Diagonal invertida (contradiagonal)**
+Es la otra esquina a esquina: a con d, b con c, c con b, d con a.
+→ Es cruzar cada señal con la que está más lejos, no con la vecina. Aquí es donde suelen aparecer las diferencias que la diagonal principal oculta.
+
+**Triángulo inferior**
+Es todo lo que queda debajo de la diagonal principal: b con a, c con a, c con b, d con a, d con b, d con c.
+→ Aquí comparas cada señal con todas las que vienen antes que ella. No repites comparaciones: si ya miraste a con b, no necesitas mirar b con a otra vez — es la misma relación, solo cambia el orden.
+
+---
+
+## Por qué basta con estas tres
+
+- La diagonal principal te dice qué es "cada señal consigo misma" — tu referencia de base
+- La invertida te dice qué pasa cuando cruzas extremos — donde suelen estar las discrepancias mayores
+- El triángulo inferior te dice cada par de vecinos exactamente una vez — sin duplicar trabajo
+- La parte superior es idéntica a la inferior pero al revés. Si la recorres también, estás haciendo el doble de trabajo sin ganar información nueva
+
+> Tres recorridos, no cuatro, no diez, no todos los cuadritos. Lo mínimo necesario para que ninguna relación se te escape y ninguna se repita por error.
+
+---
+
+## En una frase
+
+> La base está en la diagonal. Las diferencias grandes están en la invertida. Todas las parejas únicas están en la inferior. Con esos tres caminos recorres el sistema completo sin perderte y sin dar vueltas innecesarias. Menos recorrido, misma información.
+
+---
+
+Matriz de Exploración — Tres Recorridos
+11 de noviembre de 2026 — España

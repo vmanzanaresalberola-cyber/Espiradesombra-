@@ -1,0 +1,44 @@
+# Principio 6 — Anidación sin Mezcla
+
+---
+
+## Enunciado
+
+Puedes operar en partes seleccionadas del sistema sin destruir el resto. Dos conjuntos de información pueden comunicarse entre sí en posiciones concretas, manteniendo cada uno su forma y su integridad completas. No hace falta unirlo todo para leer una parte.
+
+---
+
+## Explicación
+
+Imagina que tienes dos tablas independientes. Cada una tiene su propia estructura, su propio orden y su propia información. Puedes ponerlas lado a lado y preguntar solo en algunos puntos: ¿coinciden aquí? ¿difieren allí? Sin necesidad de fundir las dos tablas en una sola cosa nueva.
+
+Lo que ocurre en los puntos donde no se cruzan, sigue siendo de cada tabla. No se pierde, no se altera, no desaparece. Solo donde se tocan es donde comparas y obtienes información nueva.
+
+---
+
+## Ejemplo Concreto
+
+Tabla A: v1, f1, v2, f2
+Tabla B: u1, g1, u2, g2
+
+Comparo solo el primer par de cada una: v1 con u1, f1 con g1. El resto de las señales v2, f2, u2, g2 se quedan tal cual estaban. No las toco, no las modifico. Solo leo donde se cruzan y sigo.
+
+---
+
+## Por Qué Importa
+
+1. No tienes que destruir lo que ya funciona para obtener información nueva.
+2. Cada sistema conserva su identidad aunque converse con otro.
+3. Puedes ir capa por capa, posición por posición, sin cambiar el sistema completo.
+4. Si algo sale mal en una comparación, el resto sigue intacto — no hay fallo global por un error local.
+
+---
+
+## Consecuencia Principal
+
+La comunicación entre sistemas no requiere que se conviertan en lo mismo. Pueden hablar donde se crucen y seguir siendo ellos mismos el resto del tiempo. No mezclar para conocer es la forma más segura de aprender de otro sistema.
+
+---
+
+ZypyZape — Principio 6: Anidación sin Mezcla
+11 de noviembre de 2026 — España
