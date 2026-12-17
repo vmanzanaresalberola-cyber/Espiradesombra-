@@ -1,6 +1,6 @@
 # Códigos con nombres genéricos, abreviados o poco descriptivos
 
-Inventario de una primera pasada por los tres repositorios. Incluye nombres como `app.py`, `index.html`, `hash_engine.py`, archivos cuyos nombres son solo identificadores de exportación y scripts con acrónimos poco explicativos. Se describe el propósito según el código leído; no se asume que sean productos terminados.
+Inventario selectivo de los tres repositorios. Incluye nombres como `app.py`, `index.html`, archivos identificados solo por su exportación y scripts cuyo nombre no explica el método. Se describe el propósito según el código leído; no se asume que sean productos terminados.
 
 ## `vmanzanaresalberola-cyber/Espiradesombra-`
 
@@ -21,6 +21,24 @@ Inventario de una primera pasada por los tres repositorios. Incluye nombres como
 **Qué contiene:** variante que calcula `C`, recorre posibles `p2`, calcula `b`, deriva `a = C - b` y filtra por coprimalidad y calidad ABC.
 
 **Observación:** es una búsqueda numérica heurística. No es una demostración matemática. El guardado incremental también puede duplicar el último lote al final.
+
+### [`busqueda_primorial_productos.py`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/busqueda_primorial_productos.py)
+
+**Qué contiene:** experimenta con productos anidados de cocientes de primoriales, recorre valores de `Max` y elige primos `p` y `p2` cercanos. Guarda resultados y una caché en CSV; usa logaritmos para evitar construir productos enormes e intenta calcular valores exactos para límites pequeños.
+
+**Límites de interpretación:** la rutina asigna `a_log = C_log - b_log`; eso corresponde a `log(C/b)`, no a `log(C-b)`, así que no representa en general el logaritmo del residual `a = C - b`. La “fusión” de `prev_C_log` promedia dos logs como heurística, no como identidad derivada de la fórmula, y altera `b_log` después de calcular los valores exactos. Es una búsqueda exploratoria, no una derivación demostrada de casos ABC. El script también fija la salida en `/workspace/artifacts/primorial_products_cache.csv`.
+
+### [`laboratorio.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/laboratorio.html)
+
+**Qué contiene:** aplicación autónoma de navegador con módulos de factorización por división de prueba, secuencias de Collatz, búsqueda de parejas de Goldbach para un entero introducido, comparación de raíz por bisección y Newton, y un balance energético configurable.
+
+**Límites:** las comprobaciones son para entradas finitas; buscar una pareja para un número no demuestra la conjetura de Goldbach. La factorización puede ser lenta para enteros grandes y los métodos de raíces trabajan con `Number` de JavaScript y tolerancias numéricas, no con aritmética exacta general.
+
+### [`laboratorio_59_precomputacion_mod_p.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/laboratorio_59_precomputacion_mod_p.html)
+
+**Qué contiene:** experimento visual que fija `g`, crea una tabla de potencias `g^a` y luego recorre primos `p`, órdenes multiplicativos, residuos objetivo y expansiones de exponentes `a·k`.
+
+**Hallazgo de implementación:** la fase de precomputación almacena potencias enteras grandes en `S.pows`, pero el recorrido vuelve a calcular `g^a mod p` con `modPow` y no utiliza esos valores almacenados para acelerar la consulta. La “reducción” mostrada cuenta exponentes únicos generados por `a·k`; no mide una mejora criptográfica ni prueba una compresión general.
 
 ## `espiradesombra/claude`
 
