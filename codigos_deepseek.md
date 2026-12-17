@@ -17,17 +17,18 @@ Inventario de los códigos, demos y conversaciones exportadas que llevan el pref
 Hay una serie de HTML exportados como `deepseek_html_20260928_*`:
 
 - [`deepseek_html_20260928_87f61e.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_87f61e.html): canal seguro con HMAC-SHA256, AES-256-GCM y geometría.
-- [`deepseek_html_20260928_b22ce0.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_b22ce0.html): PBKDF2-SHA256 y cifrado de demostración.
+- [`deepseek_html_20260928_b22ce0.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_b22ce0.html): demo emisor/receptor con PBKDF2-SHA256 y cifrado.
 - [`deepseek_html_20260928_d2ad5d.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_d2ad5d.html): variante visual del mismo esquema.
 - [`deepseek_html_20260928_bf69c2.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_bf69c2.html): derivación de clave, BigInt y AES-GCM.
 - [`deepseek_html_20260928_ca7b68.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_ca7b68.html): triple capa geométrica, Euler, hash espejo y AES.
 - [`deepseek_html_20260928_1a9796.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_1a9796.html): codificación geométrica, PBKDF2-SHA256 y checksum básico.
+- [`deepseek_html_20260928_4e6cb9.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_4e6cb9.html): deducción geométrica parametrizable con figuras irregulares.
 
-Los demás HTML están publicados en la raíz con prefijos similares: `124c7e`, `19e4bf`, `4e6cb9`, `510ca0`, `54bb7a`, `63dfe5`, `7015aa`, `797fb4`, `7c8a13`, `80e753`, `a8eefc`, `b0dd04`, `b1ff5e`, `be4633`, `c9802a`, `e8e7aa`, `e9f0b6`, `f75ee0` y `f9ed80`.
+Los demás HTML están publicados en la raíz con prefijos similares: `124c7e`, `19e4bf`, `510ca0`, `54bb7a`, `63dfe5`, `7015aa`, `797fb4`, `7c8a13`, `80e753`, `a8eefc`, `b0dd04`, `b1ff5e`, `be4633`, `c9802a`, `e8e7aa`, `e9f0b6`, `f75ee0` y `f9ed80`.
 
 ### JavaScript
 
-- [`deepseek_js_20260928_69a724.js`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_js_20260928_69a724.js): fragmento explícito de derivación AES-256 con PBKDF2-SHA256 y 100.000 iteraciones.
+- [`deepseek_js_20260928_69a724.js`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_js_20260928_69a724.js): derivación AES-256 con PBKDF2-SHA256 y 100.000 iteraciones.
 - Otros archivos `deepseek_js_20260928_*.js` y `deepseek_javascript_20260928_*.js`: variantes exportadas de funciones, interfaces o demostraciones JavaScript.
 
 ### Texto y análisis
@@ -51,11 +52,33 @@ Los demás HTML están publicados en la raíz con prefijos similares: `124c7e`, 
 
 Ejemplos destacados:
 
-- [`deepseek_c_20260715_3bbec5.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260715_3bbec5.c)
-- [`deepseek_python_20260715_c74991.py`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_python_20260715_c74991.py)
+- [`deepseek_c_20260715_3bbec5.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260715_3bbec5.c): versión industrial con geometría, una implementación SHA-256 propia, semiprimos y flujo en modo contador.
+- [`deepseek_c_20260820_e6aac8.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260820_e6aac8.c): implementación K3-256 con cuatro palabras de 64 bits y rotaciones.
+- [`deepseek_c_20260820_430ee2.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260820_430ee2.c): programa que imprime el hash de una cadena de prueba.
+- [`deepseek_c_20260820_33aa74.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260820_33aa74.c): cabecera pública de `K3_CTX_256`.
+- [`deepseek_python_20260715_c74991.py`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_python_20260715_c74991.py): sistema completo con Aleatorovix, backtracking de fases y red TCP local.
+- [`deepseek_python_20260716_0398b0.py`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_python_20260716_0398b0.py): envoltorio mínimo que usa el módulo `k3` y demuestra cifrado de máscara.
 - [`deepseek_bash_20260820_83bf23.sh`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_bash_20260820_83bf23.sh)
 - [`deepseek_markdown_20260716_534734.md`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_markdown_20260716_534734.md)
 - [`deepseek_text_20260820_03442a.txt`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_text_20260820_03442a.txt): estructura propuesta `k3_final` con C, SHA-256, Python y scripts de prueba.
+
+### Segunda pasada: evolución observable
+
+La comparación de las versiones muestra tres niveles distintos:
+
+1. **V1 geométrica**: suma de lados seleccionados por bits y aproximaciones de π/e. El texto es reversible mediante backtracking, pero es de baja entropía si la clave o los parámetros se hacen públicos.
+2. **V2 industrial**: añade una implementación SHA-256, semiprimos, flujo SHA-256 en modo contador y funciones de cifrado/descifrado. La publicación demuestra factorización deliberada de valores pequeños y no debe interpretarse como cifrado moderno por sí sola.
+3. **K3-256**: añade contexto de estado, absorción de bloques, rotaciones diferenciales, longitud y padding. Es una construcción propia con salida de 256 bits; requiere análisis criptográfico, vectores y comparación independiente.
+
+El Python posterior separa las fases:
+
+- `MotorK3` calcula el perímetro/ofuscación.
+- `Aleatorovix` genera bytes pseudoaleatorios en base al decimal de fase.
+- `PaqueteK3` serializa el hash de fase y metadatos.
+- `ServidorK3`/`ClienteK3` son una simulación TCP local.
+- La opción de cifrado de archivo solo genera el hash de fase y no escribe un paquete cifrado completo en esa implementación.
+
+La V1 mínima de Python representa el mismo motor con una API simple: cifrar un entero devuelve una suma decimal y desencriptarlo usa la configuración conocida. La máscara XOR mostrada en esa demo es reversible, pero debe combinarse con una derivación y autenticación reconocidas.
 
 ### Hash cinemático y calculadoras
 
@@ -67,6 +90,8 @@ Ejemplos destacados:
 - Múltiples textos DeepSeek con notas y variantes.
 - [`hash-cinemático-simulador-y-visualizador-v2-0.html`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/hash-cinem%C3%A1tico-simulador-y-visualizador-v2-0.html).
 - [`deepseek_html_20260821_29fea3.html`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/deepseek_html_20260821_29fea3.html): hash reversible con parámetros.
+- [`deepseek_html_20260821_febd40.html`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/deepseek_html_20260821_febd40.html): calculadora híbrida.
+- [`deepseek_text_20260821_027644.txt`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/deepseek_text_20260821_027644.txt): proceso de ping, selección numérica, parámetros deterministas y hash.
 
 ## 3. victormanalb-sudo/Espiradesombra-: copia e índice
 
@@ -85,14 +110,14 @@ Los archivos principales cubren:
 2. Autenticación con HMAC-SHA256.
 3. Cifrado de demostración con AES-256-GCM.
 4. Codificación geométrica mediante Thales, polígonos, Euler, π y racionales BigInt.
-5. Hashes cinemáticos, reversiblecales o experimentales basados en XOR, rotaciones, parámetros y estados.
-6. Implementaciones del motor K3 en C y lanzadores Python.
+5. Hashes cinemáticos, reversibles o experimentales basados en XOR, rotaciones, parámetros y estados.
+6. Implementaciones propias K3 y K3-256 en C y lanzadores Python.
 7. Scripts de construcción, prueba y demostración.
 8. Exportaciones HTML/JS/JSON/Mermaid que muestran o ejecutan las variantes.
 
 ## Auditoría técnica
 
-- Las demos HTML/JS pueden contener valores, contraseñas y claves de ejemplo; no son por sí mismas credenciales de producción.
+- Las demostraciones HTML/JS pueden contener valores, contraseñas y claves de ejemplo; no son credenciales de producción.
 - PBKDF2-SHA256, HMAC-SHA256 y AES-256-GCM son primitivas estándar, pero su uso requiere nonce/salt/clave, parámetros y revisión correctos.
-- K3, los hashes cinemáticos y los reversibles deben tratarse como diseños experimentales, no como reemplazo aprobado de SHA-256, HMAC ni cifrado estándar.
+- K3, K3-256 y los hashes cinemáticos deben tratarse como diseños experimentales, no como reemplazo aprobado de SHA-256, HMAC ni cifrado estándar.
 - Las exportaciones deben verificarse ejecutando su código y comparando el resultado con una implementación independiente.
