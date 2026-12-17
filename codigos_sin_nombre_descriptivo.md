@@ -1,6 +1,6 @@
 # Códigos con nombres genéricos, abreviados o poco descriptivos
 
-Inventario de una primera pasada por los tres repositorios. Incluye nombres como `app.py`, `index.html`, `hash_engine.py`, archivos cuyos nombres son solo identificadores, y scripts con acrónimos poco explicativos. Se describe el propósito según el código leído; no se asume que sean productos terminados.
+Inventario de una primera pasada por los tres repositorios. Incluye nombres como `app.py`, `index.html`, `hash_engine.py`, archivos cuyos nombres son solo identificadores de exportación y scripts con acrónimos poco explicativos. Se describe el propósito según el código leído; no se asume que sean productos terminados.
 
 ## `vmanzanaresalberola-cyber/Espiradesombra-`
 
@@ -36,27 +36,32 @@ Inventario de una primera pasada por los tres repositorios. Incluye nombres como
 
 **Límite:** el adaptador devuelve un entero `uint32` (huella de 32 bits). Sirve como identificador/checksum del proyecto, no como sustituto criptográfico de SHA-256 ni como firma.
 
-### [`da8ffce2-4a4b-4fc4-a3bb-0f6564039891.py`](https://github.com/espiradesombra/claude/blob/main/da8ffce2-4a4b-4fc4-a3bb-0f6564039891.py)
+### Códigos DeepSeek Python con sufijo opaco
 
-Se encontró una entrada con nombre UUID en el listado, pero no se pudo resolver su ruta como archivo al consultar el repositorio. **No se le atribuye contenido ni propósito** en este inventario; queda pendiente confirmar su ubicación exacta.
+- [`deepseek_python_20260824_a4b59a.py`](https://github.com/espiradesombra/claude/blob/main/deepseek_python_20260824_a4b59a.py): prototipo de inferencia para vehículo eléctrico. Usa velocidad, pendiente, carga y temperatura para asignar par y una “marcha virtual”, luego calcula una eficiencia con valores fijados en el script.
+- [`deepseek_python_20260824_e42662.py`](https://github.com/espiradesombra/claude/blob/main/deepseek_python_20260824_e42662.py): simulador de una flota de robotaxis. Genera nodos, baterías, demanda y rutas ficticias; calcula indicadores locales y globales y emite recomendaciones.
+
+**Límite común:** son simulaciones con reglas y coeficientes internos; no se conectan a vehículos, sensores, actuadores ni una flota física, ni sustituyen modelos de ingeniería validados.
 
 ## `victormanalb-sudo/Espiradesombra-`
 
-### [`deepseek_python_20260824_a4b59a.py`](https://github.com/espiradesombra/claude/blob/main/deepseek_python_20260824_a4b59a.py)
+### [`Gemelo Orbital 2016 HO3.py`](https://github.com/victormanalb-sudo/Espiradesombra-/blob/main/Gemelo%20Orbital%202016%20HO3.py)
 
-**Qué contiene:** prototipo de inferencia para vehículo eléctrico. Usa velocidad, pendiente, carga y temperatura para asignar un par y una “marcha virtual”, luego calcula una eficiencia a partir de valores fijados en el propio script.
+**Qué contiene:** aunque el nombre identifica el objeto, no explica el cálculo: es una simulación Monte Carlo para comparar estimaciones de duración de una campaña de desviación orbital de 2016 HO3. Muestrea masa, cambio de velocidad, eficiencia de acoplamiento del láser y potencia, y calcula mediana e intervalo 5–95%.
 
-**Límite:** es una simulación ilustrativa con reglas y coeficientes elegidos en el código; no conecta con un vehículo, sensores, actuadores ni un modelo validado de tren motriz.
+Cada corrida guarda SHA-256 de los parámetros y resultados como “anti-ledger”. Ese hash permite detectar cambios en el registro, pero no valida el modelo físico ni acredita la fuente de las entradas.
 
-### [`deepseek_python_20260824_e42662.py`](https://github.com/espiradesombra/claude/blob/main/deepseek_python_20260824_e42662.py)
+**Límite:** las distribuciones y parámetros son configurables y el propio código presenta supuestos. La salida es un estudio de sensibilidad simulado, no una predicción orbital validada.
 
-**Qué contiene:** simulador de una flota de robotaxis. Genera nodos, baterías, demanda y rutas ficticias; calcula indicadores locales y globales y emite recomendaciones.
+### [`gemelo_4ciclos.py`](https://github.com/victormanalb-sudo/Espiradesombra-/blob/main/gemelo_4ciclos.py)
 
-**Límite:** usa aleatoriedad y reglas simplificadas; no implementa planificación real de rutas, comunicación entre vehículos ni control de una flota física.
+**Qué contiene:** simulador de cuatro subciclos de movimiento con lastre. Lleva libros de energía generada, energía del motor, energía de los pernos y energía potencial almacenada; compara escenarios de giro y transferencia.
 
-## Hallazgo adicional: nombres con identificador de exportación
+**Límite:** es un modelo de cuentas energéticas con parámetros supuestos, no un ensayo en hardware. La utilidad del resultado depende de que todas las entradas y términos de trabajo se representen correctamente.
 
-Los prefijos `deepseek_html_YYYYMMDD_<hex>.html` y `deepseek_javascript_YYYYMMDD_<hex>.js` no describen funcionalidad. Sus temas varían entre cifrado demo, codificación geométrica, simulación CSI y visualización de hashes. El índice [`codigos_deepseek.md`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/codigos_deepseek.md) ya contiene ejemplos y ubicaciones concretas.
+## Archivos identificados solo por un hash de exportación
+
+Los prefijos `deepseek_html_YYYYMMDD_<hex>.html` y `deepseek_javascript_YYYYMMDD_<hex>.js` no describen funcionalidad. Sus temas varían entre cifrado demo, codificación geométrica, simulación CSI y visualización de hashes. El índice [`codigos_deepseek.md`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/codigos_deepseek.md) contiene ejemplos y ubicaciones concretas.
 
 ## Criterio y alcance
 
