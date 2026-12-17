@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <meta name="description" content="Laboratorio interactivo de teoría de números, métodos numéricos y energía.">
+  <title>Laboratorio abierto — 33×1</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #edf4ef;
+      --muted: #9caca8;
+      --surface: #17252b;
+      --surface-raised: #1d2e33;
+      --line: #304448;
+      --mint: #a8edc4;
+      --mint-dark: #193b33;
+      --coral: #ff9a79;
+      --gold: #f0cb78;
+      --danger: #ffb1a2;
+      --shadow: 0 24px 70px #06101288;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 85% 4%, #334c3a70, transparent 34rem),
+        radial-gradient(ellipse at 2% 48%, #273e4860, transparent 42rem),
+        #101a22;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 88px;
+      border-bottom: 1px solid #ffffff14;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #a8edc466;
+      border-radius: 14px;
+      color: var(--mint);
+      background: linear-gradient(145deg, #27473e, #182a2d);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -.08em;
+    }
+    .brand-copy { display: grid; gap: 2px; }
+    .brand-copy strong { font-size: 13px; letter-spacing: .12em; }
+    .brand-copy span { color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); content: ""; box-shadow: 0 0 13px #a8edc4aa; }
+
+    main { padding: 66px 0 80px; }
+    .intro { max-width: 760px; margin-bottom: 42px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      color: var(--mint);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 25px; height: 1px; background: var(--mint); content: ""; }
+    h1 { max-width: 700px; margin: 0; font-size: clamp(38px, 7vw, 72px); font-weight: 580; letter-spacing: -.065em; line-height: .98; }
+    h1 em { color: var(--mint); font-style: normal; }
+    .intro-copy { max-width: 620px; margin: 23px 0 0; color: #b6c4bd; font-size: 16px; line-height: 1.7; }
+
+    .workspace { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .rail, .workbench { border: 1px solid var(--line); border-radius: 22px; background: #17252be8; box-shadow: var(--shadow); }
+    .rail { position: sticky; top: 20px; padding: 16px; }
+    .rail-label { margin: 4px 9px 13px; color: #81938e; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+
+    .tab {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0;
+      padding: 13px 12px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: transparent;
+      color: #aebdb6;
+      cursor: pointer;
+      text-align: left;
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .tab:hover { color: var(--ink); background: #ffffff08; }
+    .tab[aria-selected="true"] { border-color: #9be0ba35; color: var(--ink); background: linear-gradient(100deg, #315c4938, #ffffff04); }
+    .tab-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: #ffffff08; color: var(--mint); font-size: 15px; }
+    .tab-copy { display: grid; gap: 3px; }
+    .tab-copy strong { font-size: 13px; font-weight: 650; }
+    .tab-copy small { color: #82938e; font-size: 11px; }
+
+    .rail-note { margin: 28px 4px 4px; padding: 15px 13px; border: 1px solid #f0cb7830; border-radius: 14px; background: #f0cb7808; }
+    .rail-note strong { display: block; margin-bottom: 6px; color: var(--gold); font-size: 11px; letter-spacing: .03em; }
+    .rail-note p { margin: 0; color: #a8b5ae; font-size: 11px; line-height: 1.55; }
+
+    .workbench { min-height: 555px; overflow: hidden; }
+    .panel { padding: clamp(22px, 4vw, 38px); }
+    .panel[hidden] { display: none; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
+    .panel-kicker { margin: 0 0 8px; color: var(--mint); font-size: 10px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); font-weight: 570; letter-spacing: -.045em; }
+    .panel-desc { max-width: 520px; margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .module-index { display: grid; min-width: 48px; height: 48px; place-items: center; border: 1px solid #a8edc42c; border-radius: 14px; color: var(--mint); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .tool-card { padding: 19px; border: 1px solid #ffffff16; border-radius: 16px; background: #ffffff04; }
+    .tool-card.wide { grid-column: 1 / -1; }
+    .tool-title { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font-size: 14px; font-weight: 680; }
+    .tool-title span { color: var(--coral); font-size: 13px; }
+    .tool-help { min-height: 34px; margin: 0 0 15px; color: #8fa09a; font-size: 11px; line-height: 1.55; }
+    .field-row { display: flex; gap: 8px; }
+    .field-row > label { flex: 1; min-width: 0; }
+    label { display: grid; gap: 7px; color: #aebdb6; font-size: 11px; font-weight: 600; }
+    input {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid #3a5050;
+      border-radius: 10px;
+      outline: none;
+      background: #101a20;
+      color: var(--ink);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    input:focus { border-color: #a8edc4a0; box-shadow: 0 0 0 3px #a8edc419; }
+    input::placeholder { color: #61716d; }
+
+    .action {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--mint);
+      color: #14251e;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 750;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .action:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .action:focus-visible, .tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .action.subtle { border: 1px solid #a8edc43d; background: #a8edc410; color: var(--mint); }
+
+    .result {
+      min-height: 0;
+      margin-top: 12px;
+      padding: 0;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    .result:not(:empty) { padding: 11px 12px; border: 1px solid #ffffff13; background: #0c151a80; }
+    .result strong { color: var(--ink); font-weight: 650; }
+    .result .good { color: var(--mint); }
+    .result .warning { color: var(--gold); }
+    .result .bad { color: var(--danger); }
+    .result .sequence { display: block; margin-top: 7px; color: #a8edc4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; line-height: 1.75; }
+    .result .equation { display: block; margin-top: 7px; color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+
+    .method-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .method-card { padding: 15px; border: 1px solid #ffffff13; border-radius: 13px; background: #ffffff04; }
+    .method-card small { display: block; margin-bottom: 8px; color: #91a29b; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .method-card strong { display: block; color: var(--mint); font-size: 19px; font-variant-numeric: tabular-nums; }
+    .method-card p { margin: 6px 0 0; color: #81928c; font-size: 10px; line-height: 1.5; }
+
+    .energy-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 0; }
+    .metric { padding: 15px; border: 1px solid #ffffff13; border-radius: 13px; background: #ffffff04; }
+    .metric span { display: block; margin-bottom: 8px; color: #92a39c; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+    .metric strong { display: block; color: var(--ink); font-size: clamp(15px, 2.7vw, 20px); font-variant-numeric: tabular-nums; }
+    .metric small { display: block; margin-top: 4px; color: #82938e; font-size: 10px; }
+    .energy-conclusion { margin-top: 14px; padding: 14px 15px; border-left: 2px solid var(--gold); border-radius: 0 10px 10px 0; background: #f0cb780b; color: #bdc5bb; font-size: 12px; line-height: 1.65; }
+    .energy-conclusion strong { color: var(--gold); }
+    .formula { display: block; margin-top: 7px; color: #eddaa9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+
+    .footnote { display: flex; justify-content: space-between; gap: 20px; margin-top: 22px; padding: 0 4px; color: #7f908a; font-size: 10px; line-height: 1.55; }
+    .footnote a { color: #a8edc4; text-decoration: none; }
+    .footnote a:hover { text-decoration: underline; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 26px, 620px); }
+      .topbar { min-height: 72px; }
+      main { padding: 45px 0 55px; }
+      .intro { margin-bottom: 28px; }
+      .workspace { grid-template-columns: 1fr; gap: 12px; }
+      .rail { position: static; padding: 9px; }
+      .rail-label, .rail-note { display: none; }
+      .tab-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .tab { justify-content: center; gap: 7px; margin: 0; padding: 9px 7px; }
+      .tab-icon { width: 27px; height: 27px; }
+      .tab-copy small { display: none; }
+      .tab-copy strong { font-size: 11px; }
+      .panel { padding: 22px 18px; }
+      .workbench { min-height: 0; }
+      .footnote { flex-direction: column; gap: 6px; }
+    }
+
+    @media (max-width: 490px) {
+      .status { font-size: 10px; }
+      .brand-copy strong { font-size: 11px; }
+      .brand-copy span { font-size: 9px; }
+      .panel-head { gap: 10px; }
+      .module-index { min-width: 40px; height: 40px; }
+      .tool-grid, .method-row { grid-template-columns: 1fr; }
+      .tool-card.wide { grid-column: auto; }
+      .energy-summary { grid-template-columns: 1fr; }
+      .metric { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .metric span, .metric small { margin: 0; }
+      .metric strong { font-size: 17px; }
+      .field-row { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Laboratorio abierto, inicio">
+        <span class="brand-mark" aria-hidden="true">33×1</span>
+        <span class="brand-copy"><strong>ESPIRA DE SOMBRA</strong><span>Laboratorio abierto</span></span>
+      </a>
+      <span class="status">Cálculo local · sin cuenta</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Matemáticas que se pueden comprobar</p>
+        <h1 id="page-title">Explora. Calcula.<br><em>Comprueba.</em></h1>
+        <p class="intro-copy">Un pequeño laboratorio para jugar con números, comparar métodos de cálculo y hacer las cuentas completas de un ciclo energético. Todo se ejecuta en tu navegador.</p>
+      </section>
+
+      <div class="workspace">
+        <nav class="rail" aria-label="Herramientas del laboratorio">
+          <p class="rail-label">Elige un experimento</p>
+          <div class="tab-list" role="tablist" aria-label="Experimentos">
+            <button class="tab" id="tab-numeros" type="button" role="tab" aria-selected="true" aria-controls="panel-numeros">
+              <span class="tab-icon" aria-hidden="true">∑</span>
+              <span class="tab-copy"><strong>Números</strong><small>Patrones y primos</small></span>
+            </button>
+            <button class="tab" id="tab-raices" type="button" role="tab" aria-selected="false" aria-controls="panel-raices" tabindex="-1">
+              <span class="tab-icon" aria-hidden="true">√</span>
+              <span class="tab-copy"><strong>Raíces</strong><small>Dos métodos</small></span>
+            </button>
+            <button class="tab" id="tab-energia" type="button" role="tab" aria-selected="false" aria-controls="panel-energia" tabindex="-1">
+              <span class="tab-icon" aria-hidden="true">↗</span>
+              <span class="tab-copy"><strong>Energía</strong><small>Balance de ciclo</small></span>
+            </button>
+          </div>
+          <aside class="rail-note">
+            <strong>Una nota de método</strong>
+            <p>Un experimento numérico puede refutar una idea, pero no demuestra por sí solo una conjetura general.</p>
+          </aside>
+        </nav>
+
+        <section class="workbench" aria-label="Panel de experimentos">
+          <div class="panel" id="panel-numeros" role="tabpanel" aria-labelledby="tab-numeros">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">01 / Teoría de números</p>
+                <h2>Los números esconden patrones.</h2>
+                <p class="panel-desc">Descompón enteros, sigue la conjetura de Collatz paso a paso o cuenta parejas primas para un número par.</p>
+              </div>
+              <span class="module-index" aria-hidden="true">01</span>
+            </div>
+
+            <div class="tool-grid">
+              <form class="tool-card" id="factor-form">
+                <h3 class="tool-title"><span>✳</span> Factorización</h3>
+                <p class="tool-help">División de prueba exacta para enteros de hasta 12 cifras.</p>
+                <label for="factor-input">Número entero</label>
+                <input id="factor-input" inputmode="numeric" value="360" autocomplete="off">
+                <button class="action" type="submit">Descomponer <span aria-hidden="true">→</span></button>
+                <div class="result" id="factor-result" aria-live="polite"></div>
+              </form>
+
+              <form class="tool-card" id="collatz-form">
+                <h3 class="tool-title"><span>↻</span> Secuencia de Collatz</h3>
+                <p class="tool-help">Si n es par, n/2; si es impar, 3n+1. Mira qué ocurre.</p>
+                <label for="collatz-input">Inicio (entero positivo)</label>
+                <input id="collatz-input" inputmode="numeric" value="27" autocomplete="off">
+                <button class="action subtle" type="submit">Seguir secuencia <span aria-hidden="true">→</span></button>
+                <div class="result" id="collatz-result" aria-live="polite"></div>
+              </form>
+
+              <form class="tool-card wide" id="goldbach-form">
+                <h3 class="tool-title"><span>◇</span> Parejas de Goldbach</h3>
+                <p class="tool-help">Enumera las parejas de primos que suman el entero par elegido. Búsqueda exacta hasta 1.000.000; observar casos no prueba la conjetura para todos los enteros.</p>
+                <div class="field-row">
+                  <label for="goldbach-input">Entero par (4–1.000.000)
+                    <input id="goldbach-input" type="number" min="4" max="1000000" step="2" value="100">
+                  </label>
+                  <button class="action" type="submit">Buscar parejas <span aria-hidden="true">→</span></button>
+                </div>
+                <div class="result" id="goldbach-result" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-raices" role="tabpanel" aria-labelledby="tab-raices" hidden>
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">02 / Métodos numéricos</p>
+                <h2>Una raíz, dos caminos.</h2>
+                <p class="panel-desc">Calcula la raíz n-ésima con bisección y con Newton. Compara iteraciones y verifica el residuo de cada resultado.</p>
+              </div>
+              <span class="module-index" aria-hidden="true">02</span>
+            </div>
+
+            <div class="tool-card">
+              <form id="root-form">
+                <p class="tool-help">Resuelve x<sup>n</sup> = a para a entre 0 y 10<sup>12</sup> y n entre 2 y 12. Bisección mantiene un intervalo; Newton refina una estimación.</p>
+                <div class="field-row">
+                  <label for="root-input">Radicando a
+                    <input id="root-input" type="number" min="0" max="1000000000000" step="any" value="2">
+                  </label>
+                  <label for="degree-input">Índice n
+                    <input id="degree-input" type="number" min="2" max="12" step="1" value="2">
+                  </label>
+                </div>
+                <button class="action" type="submit">Comparar métodos <span aria-hidden="true">→</span></button>
+              </form>
+              <div class="method-row" id="root-results" aria-live="polite">
+                <div class="method-card"><small>Bisección · intervalo garantizado</small><strong>—</strong><p>Introduce valores para ejecutar el cálculo.</p></div>
+                <div class="method-card"><small>Newton · convergencia local</small><strong>—</strong><p>Introduce valores para ejecutar el cálculo.</p></div>
+              </div>
+              <div class="result" id="root-note" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-energia" role="tabpanel" aria-labelledby="tab-energia" hidden>
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">03 / Física · energía potencial</p>
+                <h2>Cierra las cuentas del ciclo.</h2>
+                <p class="panel-desc">Estima la energía de una masa que desciende y el trabajo necesario para volver a elevarla. Cambia las eficiencias para explorar pérdidas.</p>
+              </div>
+              <span class="module-index" aria-hidden="true">03</span>
+            </div>
+
+            <div class="tool-card">
+              <form id="energy-form">
+                <p class="tool-help">Modelo idealizado: gravedad constante (g = 9,81 m/s²), masa constante y sin contar energía del agua u otras fuentes externas.</p>
+                <div class="tool-grid">
+                  <label for="mass-input">Masa (kg)
+                    <input id="mass-input" type="number" min="0.01" max="100000" step="any" value="10">
+                  </label>
+                  <label for="height-input">Desnivel (m)
+                    <input id="height-input" type="number" min="0.01" max="10000" step="any" value="15">
+                  </label>
+                  <label for="gen-eff-input">Eficiencia generador (%)
+                    <input id="gen-eff-input" type="number" min="1" max="100" step="any" value="85">
+                  </label>
+                  <label for="motor-eff-input">Eficiencia motor al elevar (%)
+                    <input id="motor-eff-input" type="number" min="1" max="100" step="any" value="90">
+                  </label>
+                  <label class="wide" for="aux-input">Otros consumos del ciclo (J)
+                    <input id="aux-input" type="number" min="0" max="100000000000" step="any" value="0">
+                  </label>
+                </div>
+                <button class="action" type="submit">Calcular balance <span aria-hidden="true">→</span></button>
+              </form>
+              <div class="energy-summary" id="energy-results" aria-live="polite" hidden></div>
+              <div class="energy-conclusion" id="energy-note" aria-live="polite">
+                Introduce los parámetros para ver energía disponible, energía de salida y coste de restitución.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footnote">
+        <span>Herramienta educativa · resultados locales · no sustituye una validación experimental.</span>
+        <span>Inspiración y contexto: <a href="https://github.com/vmanzanaresalberola-cyber/Espiradesombra-">33×1</a> · <a href="https://github.com/victormanalb-sudo/Espiradesombra-">MDC y energía</a> · <a href="https://github.com/espiradesombra/claude">métodos numéricos</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const $ = (selector) => document.querySelector(selector);
+    const numberFormat = new Intl.NumberFormat("es-ES", { maximumSignificantDigits: 9 });
+    const scientificFormat = new Intl.NumberFormat("es-ES", { notation: "scientific", maximumSignificantDigits: 6 });
+    const integerFormat = new Intl.NumberFormat("es-ES");
+    const formatNumber = (value) => value !== 0 && (Math.abs(value) < 1e-4 || Math.abs(value) >= 1e9)
+      ? scientificFormat.format(value)
+      : numberFormat.format(value);
+
+    function showError(element, message) {
+      element.innerHTML = `<span class="bad">${message}</span>`;
+    }
+
+    function factorize(value) {
+      let n = value;
+      const factors = [];
+      for (let divisor = 2n; divisor * divisor <= n; divisor = divisor === 2n ? 3n : divisor + 2n) {
+        if (n % divisor !== 0n) continue;
+        let exponent = 0;
+        while (n % divisor === 0n) {
+          n /= divisor;
+          exponent += 1;
+        }
+        factors.push([divisor, exponent]);
+      }
+      if (n > 1n) factors.push([n, 1]);
+      return factors;
+    }
+
+    $("#factor-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const output = $("#factor-result");
+      const raw = $("#factor-input").value.trim();
+      if (!/^\d+$/.test(raw)) return showError(output, "Escribe un entero positivo.");
+      const n = BigInt(raw);
+      if (n < 2n || n > 999999999999n) return showError(output, "El límite admitido es 2–999.999.999.999.");
+      const factors = factorize(n);
+      const expression = factors.map(([prime, exponent]) => exponent > 1 ? `${prime}^${exponent}` : `${prime}`).join(" × ");
+      output.innerHTML = `<strong>${n}</strong> = <span class="good">${expression}</span><br><span class="sequence">Factores primos distintos: ${factors.length}</span>`;
+    });
+
+    $("#collatz-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const output = $("#collatz-result");
+      const raw = $("#collatz-input").value.trim();
+      if (!/^\d+$/.test(raw)) return showError(output, "Escribe un entero positivo.");
+      let n = BigInt(raw);
+      if (n < 1n || n > 1000000000000000000n) return showError(output, "El inicio debe estar entre 1 y 10¹⁸.");
+      const sequence = [n];
+      let peak = n;
+      while (n !== 1n && sequence.length <= 10000) {
+        n = n % 2n === 0n ? n / 2n : 3n * n + 1n;
+        sequence.push(n);
+        if (n > peak) peak = n;
+      }
+      if (n !== 1n) return showError(output, "La secuencia superó el límite didáctico de 10.000 pasos.");
+      const shown = sequence.length <= 90
+        ? sequence.map(String).join(" → ")
+        : `${sequence.slice(0, 55).map(String).join(" → ")} → … → ${sequence.slice(-20).map(String).join(" → ")}`;
+      output.innerHTML = `<strong class="good">${sequence.length - 1} pasos</strong> hasta 1 · máximo observado: <strong>${peak}</strong><span class="sequence">${shown}</span>`;
+    });
+
+    function sieve(limit) {
+      const prime = new Uint8Array(limit + 1);
+      prime.fill(1);
+      prime[0] = 0;
+      prime[1] = 0;
+      for (let p = 2; p * p <= limit; p += 1) {
+        if (!prime[p]) continue;
+        for (let multiple = p * p; multiple <= limit; multiple += p) prime[multiple] = 0;
+      }
+      return prime;
+    }
+
+    $("#goldbach-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const output = $("#goldbach-result");
+      const n = Number($("#goldbach-input").value);
+      if (!Number.isInteger(n) || n < 4 || n > 1000000 || n % 2 !== 0) {
+        return showError(output, "Elige un entero par entre 4 y 1.000.000.");
+      }
+      const prime = sieve(n);
+      let count = 0;
+      const examples = [];
+      for (let p = 2; p <= n / 2; p += 1) {
+        if (prime[p] && prime[n - p]) {
+          count += 1;
+          if (examples.length < 8) examples.push(`${p} + ${n - p}`);
+        }
+      }
+      output.innerHTML = `<strong class="good">${integerFormat.format(count)} pareja${count === 1 ? "" : "s"}</strong> encontrada${count === 1 ? "" : "s"} para ${integerFormat.format(n)}.<span class="sequence">${examples.join(" · ")}${count > examples.length ? " · …" : ""}</span><br><span class="warning">Comprobación finita, no una demostración general.</span>`;
+    });
+
+    function bisectionRoot(a, degree) {
+      if (a === 0) return { value: 0, iterations: 0 };
+      let low = 0;
+      let high = Math.pow(10, Math.floor(Math.log10(a) / degree) + 1);
+      let middle = high / 2;
+      let iterations = 0;
+      while (iterations < 120) {
+        middle = low + (high - low) / 2;
+        if (Math.pow(middle, degree) < a) low = middle;
+        else high = middle;
+        iterations += 1;
+        if (high - low <= 1e-13 * Math.max(Math.abs(middle), Number.MIN_VALUE)) break;
+      }
+      return { value: low + (high - low) / 2, iterations };
+    }
+
+    function newtonRoot(a, degree) {
+      if (a === 0) return { value: 0, iterations: 0 };
+      let x = Math.pow(10, Math.floor(Math.log10(a) / degree));
+      let iterations = 0;
+      for (; iterations < 120; iterations += 1) {
+        const next = ((degree - 1) * x + a / Math.pow(x, degree - 1)) / degree;
+        if (!Number.isFinite(next) || next <= 0) break;
+        if (Math.abs(next - x) <= 1e-13 * Math.max(1, next)) {
+          x = next;
+          iterations += 1;
+          break;
+        }
+        x = next;
+      }
+      return { value: x, iterations };
+    }
+
+    $("#root-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const note = $("#root-note");
+      const a = Number($("#root-input").value);
+      const degree = Number($("#degree-input").value);
+      if (!Number.isFinite(a) || a < 0 || a > 1e12 || !Number.isInteger(degree) || degree < 2 || degree > 12) {
+        return showError(note, "Radicando: 0–10¹². Índice: entero entre 2 y 12.");
+      }
+      const bisect = bisectionRoot(a, degree);
+      const newton = newtonRoot(a, degree);
+      const residualB = Math.abs(Math.pow(bisect.value, degree) - a);
+      const residualN = Math.abs(Math.pow(newton.value, degree) - a);
+      $("#root-results").innerHTML = `
+        <div class="method-card"><small>Bisección · intervalo garantizado</small><strong>${formatNumber(bisect.value)}</strong><p>${bisect.iterations} iteraciones · residuo |xⁿ−a| = ${formatNumber(residualB)}</p></div>
+        <div class="method-card"><small>Newton · convergencia local</small><strong>${formatNumber(newton.value)}</strong><p>${newton.iterations} iteraciones · residuo |xⁿ−a| = ${formatNumber(residualN)}</p></div>`;
+      note.innerHTML = `<span class="equation">x<sup>${degree}</sup> = ${formatNumber(a)} · residuo pequeño indica una aproximación precisa, no aritmética exacta.</span>`;
+    });
+
+    $("#energy-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const note = $("#energy-note");
+      const mass = Number($("#mass-input").value);
+      const height = Number($("#height-input").value);
+      const generatorEfficiency = Number($("#gen-eff-input").value) / 100;
+      const motorEfficiency = Number($("#motor-eff-input").value) / 100;
+      const auxiliary = Number($("#aux-input").value);
+      if (![mass, height, generatorEfficiency, motorEfficiency, auxiliary].every(Number.isFinite)
+        || mass <= 0 || mass > 100000 || height <= 0 || height > 10000
+        || generatorEfficiency <= 0 || generatorEfficiency > 1
+        || motorEfficiency <= 0 || motorEfficiency > 1
+        || auxiliary < 0 || auxiliary > 1e11) {
+        return showError(note, "Revisa los rangos de masa, altura, eficiencias y consumos.");
+      }
+      const potential = mass * 9.81 * height;
+      const generated = potential * generatorEfficiency;
+      const liftInput = potential / motorEfficiency;
+      const totalInput = liftInput + auxiliary;
+      const net = generated - totalInput;
+      const roundTrip = totalInput > 0 ? generated / totalInput : 0;
+      const results = $("#energy-results");
+      results.hidden = false;
+      results.innerHTML = `
+        <div class="metric"><span>Energía potencial</span><strong>${formatNumber(potential)} J</strong><small>m · g · h</small></div>
+        <div class="metric"><span>Electricidad generada</span><strong>${formatNumber(generated)} J</strong><small>${formatNumber(generated / 3600)} Wh</small></div>
+        <div class="metric"><span>Coste de restitución</span><strong>${formatNumber(totalInput)} J</strong><small>elevación + auxiliares</small></div>`;
+      const balanceClass = net < -1e-9 ? "good" : "warning";
+      const conclusion = net < -1e-9
+        ? "En este modelo, el ciclo completo consume más energía de la que devuelve."
+        : "Con estos valores el balance no es negativo: revisa las entradas y las fuentes de energía incluidas en el modelo.";
+      note.innerHTML = `<strong class="${balanceClass}">Balance neto: ${formatNumber(net)} J</strong> · rendimiento de ida y vuelta: ${formatNumber(roundTrip * 100)}%.<span class="formula">E<sub>neta</sub> = η<sub>gen</sub>mgh − (mgh / η<sub>motor</sub> + E<sub>aux</sub>)</span>${conclusion} Una caída aislada sí puede entregar energía potencial almacenada; para repetir el ciclo hay que volver a elevar la masa y contabilizar ese trabajo.`;
+    });
+
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(index));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const offset = event.key === "ArrowRight" ? 1 : -1;
+        activateTab((index + offset + tabs.length) % tabs.length);
+        tabs[(index + offset + tabs.length) % tabs.length].focus();
+      });
+    });
+
+    function activateTab(index) {
+      tabs.forEach((tab, i) => {
+        const selected = i === index;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        $(`#panel-${["numeros", "raices", "energia"][i]}`).hidden = !selected;
+      });
+    }
+
+    $("#factor-form").requestSubmit();
+    $("#collatz-form").requestSubmit();
+    $("#goldbach-form").requestSubmit();
+  </script>
+</body>
+</html>

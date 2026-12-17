@@ -51,12 +51,10 @@ El 33 lo firman otros.**
 
 Arrr, pero con manifiesto SHA256.
 
-## Laboratorio abierto
+## Sol en casa — estimador solar
 
-El [`index.html`](index.html) en la raíz es una aplicación educativa que funciona sin instalación ni dependencias:
+Abre [`index.html`](index.html) para usar una calculadora doméstica de energía solar, sin instalar dependencias ni crear una cuenta. Añade aparatos, potencia y horas de uso; ajusta las horas solares pico, eficiencias, autonomía y tensión; la app estima consumo diario, potencia y número de paneles, capacidad nominal de batería e inversor preliminar. Puedes descargar los datos y resultados como JSON o imprimirlos a PDF. El borrador se conserva localmente en el navegador.
 
-- **Números:** factorización por división de prueba, secuencias de Collatz y búsqueda acotada de parejas de Goldbach.
-- **Raíces:** compara bisección y Newton para resolver raíces n-ésimas y muestra el residuo numérico.
-- **Energía:** calcula energía potencial gravitatoria y el balance de un ciclo que incluye el coste de volver a elevar la masa.
+El cálculo es una estimación inicial, no un proyecto de instalación: no modela perfiles horarios, simultaneidad real, picos de arranque, sombras ni variación estacional. El coste mostrado corresponde al consumo de red estimado, no a ahorro o retorno de inversión. Revisa los supuestos y consulta a un profesional antes de dimensionar o instalar equipos.
 
-La app adapta temas presentes en los repositorios de 33×1, MDC y métodos numéricos, pero usa algoritmos estándar y transparentes. Los experimentos finitos no se presentan como demostraciones de conjeturas; el balance energético es un modelo simplificado, no una validación de un dispositivo físico.
+La app anterior de teoría de números y métodos numéricos se conserva en [`laboratorio.html`](laboratorio.html).
