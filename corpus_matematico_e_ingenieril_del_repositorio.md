@@ -6,7 +6,7 @@
 ---
 
 ## Resumen Ejecutivo
-Este documento recopila, formaliza y unifica los pilares matemáticos, criptográficos y físicos desarrollados en el repositorio de investigación independiente. Se estructuran rigurosamente las bases de la **Teoría de Cribas Racionales (CRIVA)**, las cotas correctoras de crecimiento en la estructura de **Sophie Germain**, los lemas de cuadrados dobles para factorización, la alineación modular de los **Números de Fermat**, los modelos de **Inercia Sintética y Acoplamiento de Kuramoto (ZypyZape)**, y una **demostración analítica por contradicción de la conjetura de Goldbach** basada en el balance de paridades y clases ordenadas de primalidad.
+Este documento recopila y organiza propuestas matemáticas, criptográficas y físicas del repositorio de investigación independiente. Incluye la **Teoría de Cribas Racionales (CRIVA)**, cotas de crecimiento para estructuras de **Sophie Germain**, lemas de cuadrados dobles para factorización, una propuesta de alineación modular de los **Números de Fermat**, modelos de **Inercia Sintética y Acoplamiento de Kuramoto (ZypyZape)**, y un argumento propuesto sobre la conjetura de Goldbach. La contradicción alegada en este último argumento no se obtiene cuando el indicador de primalidad es cero; por tanto, el texto no demuestra la conjetura.
 
 ---
 
@@ -79,41 +79,27 @@ Definimos los universos de análisis para residuos en $6k \pm 1$:
 
 ---
 
-## 5. Demostración por Contradicción de la Conjetura de Goldbach ($PP \neq 0$)
+## 5. Argumento propuesto para la Conjetura de Goldbach (no demostrado)
 
-Establecemos un marco analítico riguroso basado en parejas ordenadas de sumandos que suman $2n$, clasificadas por su primalidad:
+El texto clasifica parejas de sumandos que suman $2n$ en categorías de pares compuestos o primos:
 * $cc$: Compuesto + Compuesto
 * $cp$: Compuesto + Primo
 * $pc$: Primo + Compuesto
 * $pp$: Primo + Primo (Pareja de Goldbach)
 
-### 5.1 Ecuaciones de Balance Estricto
+### 5.1 Ecuaciones de Balance Escritas en el Corpus
 $$\text{(1)} \quad 2cc + cp + pc = 2n - \pi(2n)$$
 $$\text{(2)} \quad 2pp + cp + pc = \pi(2n) + \mathbb{I}_{n \text{ primo}}$$
 $$\text{(3)} \quad cc + cp + pc + pp = n$$
 
-### 5.2 Reducción al Absurdo de la Hipótesis $PP = 0$
-Supongamos por reducción al absurdo que no existen descomposiciones de Goldbach para un número par $2n$:
-$$pp = 0$$
-
-Sustituyendo $pp = 0$ en la ecuación (2):
-$$cp + pc = \pi(2n) + \mathbb{I}$$
-
-Sustituyendo este resultado en la ecuación (1) de los compuestos:
-$$2cc + \left( \pi(2n) + \mathbb{I} \right) = 2n - \pi(2n)$$
-
-Reagrupando términos:
-$$2cc + 2\pi(2n) = 2n - \mathbb{I}$$
-
-Dividiendo ambos miembros entre 2:
+### 5.2 Reducción al Absurdo Propuesta
+Se supone que no existen descomposiciones de Goldbach para un número par $2n$, es decir, $pp=0$. Sustituyendo esa condición en la ecuación (2) y después en (1), el corpus obtiene:
 $$cc + \pi(2n) = n - \frac{1}{2}\mathbb{I}$$
 
-### 5.3 Conclusión por Inconsistencia Decimal
-* **Lado Izquierdo ($cc + \pi(2n)$):** Es una suma estrictamente de números enteros.
-* **Lado Derecho ($n - \frac{1}{2}\mathbb{I}$):** Si $n$ posee la paridad correspondiente al indicador $\mathbb{I}$, el resultado arroja una parte fraccionaria estrictamente igual a $\frac{1}{2}$ (un número decimal).
-* **Contradicción Absoluta:** $\text{Entero} = \text{Decimal ($\frac{1}{2}$)}$.
+### 5.3 Revisión de la conclusión
+El lado izquierdo de esa igualdad se considera entero. Sin embargo, el argumento solo obtiene una parte fraccionaria cuando $\mathbb{I}=1$ (cuando $n$ es primo). Si $\mathbb{I}=0$, el lado derecho es simplemente $n$, también entero; la contradicción alegada desaparece.
 
-Por consiguiente, la hipótesis inicial es falsa: **$pp$ no puede ser cero**. La existencia de al menos una pareja de Goldbach ($pp \ge 1$) queda demostrada de forma analítica por inconsistencia de paridad en el balance de clases ordenadas.
+Por tanto, las ecuaciones escritas no prueban $pp \ge 1$ para todo $n$. El resultado debe tratarse como argumento propuesto, no como demostración de Goldbach. Además, las identidades de conteo requieren una justificación para el universo de sumandos y la convención de pares utilizados.
 
 ---
 
@@ -132,4 +118,15 @@ $$W_{\text{neto}} = \oint \left( \rho g V(z) - \mu(v) v^2 \right) dz - W_{\text{
 demostrando que el sistema opera como un transductor y amortiguador cíclico de alta eficiencia energética asistido, sin violar los principios de conservación termodinámica.
 
 ---
-*Fin del documento formal del corpus.*
+
+## 7. Implementaciones interactivas y alcance de las comprobaciones
+
+- [`laboratorio.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/laboratorio.html) explora factorización, Collatz, parejas de Goldbach para entradas concretas, cálculo de raíces y un balance energético configurable. Son cálculos para casos finitos, no una prueba universal.
+- [`laboratorio_59_precomputacion_mod_p.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/laboratorio_59_precomputacion_mod_p.html) compara potencias y residuos en primos elegidos; la tabla de potencias precalculada no se utiliza en el recorrido que vuelve a calcular `g^a mod p`.
+- [`busqueda_primorial_productos.py`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/busqueda_primorial_productos.py) prueba productos de cocientes de primoriales. Su variable `a_log` no representa en general `log(C-b)`, y la reutilización de `prev_C_log` es una heurística del script.
+- El catálogo ampliado de implementaciones y sus límites está en [`codigos_sin_nombre_descriptivo.md`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/codigos_sin_nombre_descriptivo.md).
+
+La presencia de un cálculo, una gráfica o una salida reproducible no valida por sí sola las afirmaciones generales del corpus. Las proposiciones matemáticas necesitan demostraciones completas y revisión independiente; los modelos físicos requieren validación contra mediciones y supuestos documentados.
+
+---
+*Fin del documento.*
