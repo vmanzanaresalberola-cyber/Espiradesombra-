@@ -93,6 +93,34 @@ La V1 mínima de Python representa el mismo motor con una API simple: cifrar un 
 - [`deepseek_html_20260821_febd40.html`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/deepseek_html_20260821_febd40.html): calculadora híbrida.
 - [`deepseek_text_20260821_027644.txt`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/deepseek_text_20260821_027644.txt): proceso de ping, selección numérica, parámetros deterministas y hash.
 
+### Tercera pasada: hashes de propiedades físicas
+
+Los archivos de esta carpeta usan variables físicas o radioeléctricas como semillas o entradas de simulación. Se han confirmado en el código JavaScript:
+
+- `distancia` en metros.
+- `velocidad` en metros por segundo.
+- `angulo` en grados.
+- `frecuencia` en Hz.
+- `fase` calculada como `2π × frecuencia × distancia / c`.
+- `doppler` calculada con frecuencia, velocidad y ángulo.
+- `multicamino` con distancia, atenuación y fase por trayectoria.
+- `timestamp` como sellado temporal de la captura simulada.
+
+Ejemplo localizado:
+
+- [`deepseek_javascript_20260821_362a27.js`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/deepseek_javascript_20260821_362a27.js): simulación de captura CSI para dos frecuencias.
+
+Inventario específico de esta colección:
+
+- HTML: `29fea3`, `4bfedb(a medias)`, `757b48`, `786597`, `86ee7a`, `8d98f0`, `8fb33a`, `97c45e`, `c3d35f`, `d62c98`, `daf3ea`, `db562a`, `e899c1`, `febd40 (1)`, `febd40`, `fef589`.
+- JavaScript: `362a27`, `40e662`, `44c86a`, `58d41a`, `5ec5a0`, `9b2bbd`, `a88141`.
+- JSON: `2931b3`, `cfdbc4`.
+- Mermaid: `2cca91`, `390402`; imágenes: `ae6505`, `efde40`.
+- Textos: `027644`, `042629`, `247283`, `448de8`, `511318`, `51b775`, `594aeb`, `6ac132`, `7bdff9`, `848512`, `89e524`, `9e6781`, `a4a75e`, `b96c60`, `cd873d (1)`, `cd873d`, `db05cc`, `e3a62f`.
+- Archivos generales: [`hash-cinemático-simulador-y-visualizador-v2-0.html`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/hash-cinem%C3%A1tico-simulador-y-visualizador-v2-0.html) y `hashcinematico .txt`.
+
+Estos datos producen parámetros simulados o visualizaciones. No constituyen mediciones físicas CSI reales ni muestran por sí solos que un hash derive de propiedades físicas calibradas.
+
 ## 3. victormanalb-sudo/Espiradesombra-: copia e índice
 
 [`README.md`](https://github.com/victormanalb-sudo/Espiradesombra-/blob/main/README.md) identifica el conjunto como K3/DeepSeek y enumera `deepseek_*.py`, `.c`, `.md` y `.txt`.
@@ -110,7 +138,7 @@ Los archivos principales cubren:
 2. Autenticación con HMAC-SHA256.
 3. Cifrado de demostración con AES-256-GCM.
 4. Codificación geométrica mediante Thales, polígonos, Euler, π y racionales BigInt.
-5. Hashes cinemáticos, reversibles o experimentales basados en XOR, rotaciones, parámetros y estados.
+5. Hashes cinemáticos, físicos simulados o experimentales basados en distancia, velocidad, ángulo, fase, Doppler y multicamino.
 6. Implementaciones propias K3 y K3-256 en C y lanzadores Python.
 7. Scripts de construcción, prueba y demostración.
 8. Exportaciones HTML/JS/JSON/Mermaid que muestran o ejecutan las variantes.
@@ -120,4 +148,5 @@ Los archivos principales cubren:
 - Las demostraciones HTML/JS pueden contener valores, contraseñas y claves de ejemplo; no son credenciales de producción.
 - PBKDF2-SHA256, HMAC-SHA256 y AES-256-GCM son primitivas estándar, pero su uso requiere nonce/salt/clave, parámetros y revisión correctos.
 - K3, K3-256 y los hashes cinemáticos deben tratarse como diseños experimentales, no como reemplazo aprobado de SHA-256, HMAC ni cifrado estándar.
+- Las medidas CSI mostradas son simuladas; hacen falta capturas instrumentadas antes de usarlas como propiedades físicas verificadas.
 - Las exportaciones deben verificarse ejecutando su código y comparando el resultado con una implementación independiente.
