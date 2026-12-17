@@ -7,9 +7,10 @@ Este documento identifica las funciones hash y mecanismos de integridad publicad
 | Recurso | Ubicación | Qué hace | Clasificación |
 |---|---|---|---|
 | SHA-256 | [`README.md`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/README.md) | Audita carpetas y acompaña un manifiesto. | Estándar, integridad |
-| HMAC-SHA256 | [`deepseek_html_20260928_87f61e.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_87f61e.html) | Autenticación mutua y integridad por challenge-response. | Estándar, autenticación |
+| HMAC-SHA256 | [`deepseek_html_20260928_87f61e.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_87f61e.html) | Autenticación mutua e integridad por challenge-response. | Estándar, autenticación |
 | PBKDF2-SHA256 | [`deepseek_html_20260928_bf69c2.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_bf69c2.html) | Deriva claves con 100.000 iteraciones. | Estándar, derivación de clave |
 | K3 / hash cinemático | [`k3_core.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/k3_core.c) | Motor geométrico/XOR y hash experimental en C. | Implementación propia o experimental |
+| K3-256 | [`deepseek_c_20260820_e6aac8.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260820_e6aac8.c) | Implementación propia de 256 bits con estado, rotaciones y padding. | Experimental; no se debe tratar como SHA-256 |
 | Checksum de paquete | [`deepseek_html_20260928_1a9796.html`](https://github.com/vmanzanaresalberola-cyber/Espiradesombra-/blob/main/deepseek_html_20260928_1a9796.html) | Tamaño y suma de bytes representados en una demo. | Suma demostrativa, no SHA-256 |
 | SHA Git | Cada blob tiene el SHA mostrado por GitHub. | Identifica una versión exacta del contenido. | Control de versiones |
 
@@ -32,6 +33,8 @@ Hay dos bloques relacionados con hash:
 
 - [`encriptacionGeometrica/README.md`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/README.md): índice de implementaciones DeepSeek y Gemini, K3, demostraciones y notas.
 - [`k3_core.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/k3_core.c): núcleo C que usa XOR, multiplicación áurea, control de memoria y borrado final.
+- [`deepseek_c_20260820_e6aac8.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260820_e6aac8.c): K3-256 con cuatro palabras de 64 bits, absorción en bloques y 32 bytes de salida.
+- [`deepseek_c_20260820_33aa74.c`](https://github.com/espiradesombra/claude/blob/main/encriptacionGeometrica/deepseek_c_20260820_33aa74.c): cabecera pública de la estructura K3-256.
 - [`hash cinematico de otras formas y calculadoras/`](https://github.com/espiradesombra/claude/tree/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras): HTML, JavaScript, JSON, Mermaid, textos y simuladores publicados 21-08-2026.
 - [`deepseek_html_20260821_29fea3.html`](https://github.com/espiradesombra/claude/blob/main/hash%20cinematico%20de%20otras%20formas%20y%20calculadoras/deepseek_html_20260821_29fea3.html): simulador de hash reversible con parámetros.
 
@@ -70,6 +73,8 @@ Las demos usan PBKDF2 con HMAC-SHA256 y 100.000 iteraciones:
 
 El K3 aparece descrito como una huella geométrica y una pila de integridad formada por un hash ARX en anillo, checkpoints, detector temporal, barridos y una operación reversible. El código C sí usa XOR y una constante de dispersión, pero una salida de 32 bits o la concordancia entre implementaciones no demuestra resistencia criptográfica.
 
+La implementación K3-256 utiliza cuatro palabras de 64 bits, absorción por bloques de 64 bytes, padding con `0x80`, longitud codificada y una mezcla final. Se define en `K3_CTX_256` y produce 32 bytes, pero no contiene una revisión, vectores externos ni propiedades criptográficas independientes.
+
 ## Checksum simple
 
 Uno de los HTML calcula una suma con el formato `bytes.length + '-' + sumaDeBytes`. Esa suma sirve como consistencia dentro del demo, no como hash criptográfico resistente a colisiones o manipulación deliberada.
@@ -79,6 +84,6 @@ Uno de los HTML calcula una suma con el formato `bytes.length + '-' + sumaDeByte
 El corpus contiene dos familias distintas:
 
 1. **Primitivas estándar reconocidas**: SHA-256, HMAC-SHA256 y PBKDF2-SHA256.
-2. **Diseños propios o experimentales**: K3/hash cinemático, codificación geométrica y sumas de paquete.
+2. **Diseños propios o experimentales**: K3, K3-256, hash cinemático, codificación geométrica y sumas de paquete.
 
 Solo las primeras deben tratarse como criptografía estándar; K3 requiere revisión criptográfica independiente y pruebas antes de usarlo en producción.
