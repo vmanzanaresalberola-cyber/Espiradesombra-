@@ -1,12 +1,12 @@
 # Corpus Formal, Teórico y Metodológico del Proyecto 33x1
 **Autoría y Marco Teórico:** Espiradesombra / Corriente de Investigación Independiente (*Repositorio `victormanalb-sudo`*)  
-**Fecha de Actualización:** Octubre de 2026  
+**Fecha de Actualización:** Diciembre de 2026  
 **Clasificación:** Documento Técnico Académico de Acceso Abierto y Falsabilidad Estricta
 
 ---
 
 ## Resumen Ejecutivo
-Este documento recopila y organiza propuestas matemáticas, criptográficas y físicas del repositorio de investigación independiente. Incluye la **Teoría de Cribas Racionales (CRIVA)**, cotas de crecimiento para estructuras de **Sophie Germain**, lemas de cuadrados dobles para factorización, una propuesta de alineación modular de los **Números de Fermat**, modelos de **Inercia Sintética y Acoplamiento de Kuramoto (ZypyZape)**, y un argumento propuesto sobre la conjetura de Goldbach. La contradicción alegada en este último argumento no se obtiene cuando el indicador de primalidad es cero; por tanto, el texto no demuestra la conjetura.
+Este documento recopila y organiza propuestas matemáticas, criptográficas y físicas del repositorio de investigación independiente. Incluye la **Teoría de Cribas Racionales (CRIVA)**, cotas de crecimiento para estructuras de **Sophie Germain**, lemas de cuadrados dobles para factorización, una propuesta de alineación modular de los **Números de Fermat**, modelos de **Inercia Sintética y Acoplamiento de Kuramoto (ZypyZape)**, y un argumento propuesto sobre la conjetura de Goldbach. La contradicción alegada en el argumento de Goldbach no se obtiene cuando el indicador de primalidad es cero; además, la regla de poda del discriminante tiene un contraejemplo en $N=105$. Estas observaciones impiden tratar esas partes como demostraciones tal como están redactadas.
 
 ---
 
@@ -58,14 +58,19 @@ Definimos los universos de análisis para residuos en $6k \pm 1$:
 
 ## 3. Lemas de Cuadrados Dobles y Factorización Determinista
 
-### 3.1 Lema de Representación Impar y Discriminante
-* **Enunciado:**
-  Todo entero impar positivo $N$ admite la descomposición canónica $N = (2v + 3)(2b + 3)$. Expresando el producto en función de un parámetro de desplazamiento $S$, se obtiene el discriminante fundamental en forma de cuadrado perfecto:
-  $$\Delta(S) = S^2 + 6S - (N - 9) = k^2$$
-  *Implicación:* La factorización entera en no negativos equivale de forma biunívoca a que $\Delta(S)$ sea un cuadrado doble perfecto.
+### 3.1 Representación de compuestos impares y discriminante
+* **Enunciado acotado:**
+  Todo entero impar compuesto $N \ge 9$ puede escribirse como $N=(2v+3)(2b+3)$ con $v,b \ge 0$. Definiendo $S=v+b$, se obtiene:
+  $$\Delta(S)=S^2+6S-(N-9)=(S+3)^2-N=(v-b)^2=k^2$$
+  Así, cada descomposición con factores impares mayores o iguales a 3 produce un discriminante cuadrado. La frase “todo entero impar positivo” sería demasiado amplia: los impares positivos menores que 9 no admiten esa factorización.
 
-* **Criterio de Salto del Discriminante:**
-  Al incrementar $S$ en pasos de 2, el discriminante crece según el salto lineal $\Delta(S + 2) - \Delta(S) = 4S + 16$. Si dicho incremento supera la distancia entre cuadrados consecutivos ($4S + 16 > 2\sqrt{\Delta(S)} + 1$), ningún valor posterior de $S$ puede generar un cuadrado perfecto, podando el espacio de búsqueda en tiempo $O(1)$ por bloque.
+* **Criterio de salto propuesto en el corpus:**
+  Al incrementar $S$ en pasos de 2, el discriminante crece según:
+  $$\Delta(S+2)-\Delta(S)=4S+16$$
+  El texto propone que si ese salto supera la distancia al siguiente cuadrado ($4S+16>2\sqrt{\Delta(S)}+1$), ningún valor posterior de $S$ puede generar un cuadrado perfecto.
+
+* **Contraejemplo al descarte de valores posteriores:**
+  Para $N=105$, se tiene $\Delta(10)=64=8^2$ y $\Delta(12)=120$, con salto $56>2\sqrt{64}+1=17$. Sin embargo, $\Delta(16)=256=16^2$ también es cuadrado. Los dos valores cuadrados corresponden a factorizaciones válidas: $105=5\cdot21$ ($S=10$) y $105=3\cdot35$ ($S=16$). Por ello, superar el espacio hasta el siguiente cuadrado en un paso no permite descartar todas las soluciones para valores posteriores de $S$; la regla de poda y la conclusión de búsqueda $O(1)$ por bloque no quedan justificadas por ese criterio.
 
 ---
 
